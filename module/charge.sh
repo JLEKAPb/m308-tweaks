@@ -31,10 +31,8 @@ plugged() {
 
 # Fixed: NO loop inside charge.sh set. Backgrounding moved to start() or done by caller.
 loop() {
-    touch "$DATA/loop.stop" 2>/dev/null
-    trap 'rm -f "$DATA/loop.stop"; unlock; [ "$(cat "$STATE" 2>/dev/null)" = held ] && free; exit 0' TERM INT TERM
+    trap 'unlock; [ "$(cat "$STATE" 2>/dev/null)" = held ] && free; exit 0' TERM INT TERM
     while :; do
-        if [ -f "$DATA/loop.stop" ]; then rm -f "$DATA/loop.stop"; break; fi
         L=$(limit) || break
         cap=$(cat "$PS/battery/capacity" 2>/dev/null)
         case "$cap" in ''|*[!0-9]*) cap= ;; esac
@@ -53,23 +51,19 @@ loop() {
         sleep "$TICK" &
         wait $! 2>/dev/null || true
     done
-    unlock
-    [ "$(cat "$STATE" 2>/dev/null)" = held ] && free
-    rm -f "$DATA/loop.stop"
 }
 
 running() { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; }
 stop() {
     if running; then
-        touch "$DATA/loop.stop" 2>/dev/null
         kill "$(cat "$PIDF")" 2>/dev/null
-        # Don't wait too long
+        # Wait for loop to stop (max 1 second, 5 checks of 0.2s)
         i=0; while [ $i -lt 5 ] && running; do sleep 0.2; i=$((i+1)); done
     fi
     rm -f "$PIDF"
     unlock
+    # If state was held, free the charge
     [ "$(cat "$STATE" 2>/dev/null)" = held ] && free
-    rm -f "$DATA/loop.stop"
     return 0
 }
 start() {
