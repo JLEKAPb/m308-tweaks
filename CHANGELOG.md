@@ -5,6 +5,17 @@ Module and app versions move together. Dates are 2026.
 ## 0.17 (December)
 - Charge limit (Battery section): stops charging at 60 to 90 %, resumes 5 % below the limit. Experimental
 
+## 0.20 (December)
+- UI: removed hourglass (⏳ / busy) indicator from Charge limit row; status updates immediately after tapping a new limit
+- Internal: charge.sh daemon now handles `loop` branch properly via case dispatcher, fixing pipe execution regression
+
+## 0.21 (December)
+- UI text: removed "Charging stops at this level" (chg_hint) from EN/RU; removed "Button service is running/not running"; removed "Changes apply after a reboot" (apply)
+- UI text: renamed reboot-hold button from "Hold to reboot" to "Hold to apply" (EN) and "Удерживайте для перезагрузки" to "Удерживайте для применения" (RU)
+- UI text: removed apply key and all elements rendering t('apply')
+- Internal: charge.sh daemon now handles `loop` branch properly via case dispatcher, fixing pipe execution regression
+- Internal: fixed setsid loop start to dispatch `loop` branch, preventing daemon exit
+
 ## 0.16
 - Status bar: Center clock toggle
 

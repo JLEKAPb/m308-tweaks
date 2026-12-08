@@ -72,7 +72,7 @@ start() {
     mkdir -p "$DATA"
     free
     # Use setsid or at least backgrounding to return immediately
-    ( loop ) >/dev/null 2>&1 </dev/null &
+    setsid sh "$0" loop >/dev/null 2>&1 </dev/null &
     echo $! > "$PIDF"
 }
 
@@ -99,5 +99,6 @@ case "$1" in
                 start
                 echo ok ;;
         esac ;;
+    loop) echo $$ > "$PIDF"; loop ;;
     *) echo bad; exit 1 ;;
 esac

@@ -38,7 +38,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 .sw.on:after{left:21px;background:#000}
 .sw.na{opacity:.25}
 .page{display:none}.page.on{display:block}
-.hint{color:#888;font-size:12px;margin:10px 6px;min-height:16px}
+
 .hint.err{color:#fff;font-weight:700}
 .btn{display:block;width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid #fff;background:#000;color:#fff;font-size:14px;font-weight:500;outline:none;-webkit-appearance:none}
 .btn:focus,.btn:focus-visible,.btn:active{outline:none;box-shadow:none}
@@ -51,6 +51,9 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 .opt{padding:12px 20px;font-size:16px}
 .opt.on{color:#fff;font-weight:700}
 .opt.on:after{content:"\2713";float:right}
+
+
+#chgmsg,#powmsg{text-align:center;justify-content:center;width:100%}
 </style>
 </head>
 <body>
@@ -139,10 +142,10 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 <script>
 var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', statusbar: 'Status bar', volume: 'Volume panel', shade: 'Quick settings and Notifications', pending: 'Reboot first to finish the update.',
-    settings: 'Settings App', sound: 'Sound', apply: 'Changes apply after a reboot.', saved: 'Saved. Reboot to apply.',
-    failed: 'Could not save', nostate: '', reboot: 'Hold to reboot', holding: 'Keep holding…',
+    settings: 'Settings App', sound: 'Sound', saved: 'Saved. Reboot to apply.',
+    failed: 'Could not save', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     up: 'Up button', down: 'Down button', tap: 'Tap', hold: 'Hold', general: 'General', time: 'Hold time', sec: ' s',
-    reset: 'Reset buttons', running: 'Button service is running', stopped: 'Button service is not running',
+    reset: 'Reset buttons',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
     p_bat: 'Max battery', p_bat_d: 'powersave — lowest frequency',
@@ -150,7 +153,7 @@ var TEXT = {
     p_perf: 'Max performance', p_perf_d: 'performance — maximum frequency',
     sbar: 'Status bar', ic_volume: 'Volume icon', ic_battery: 'Battery icon', ic_clock: 'Center clock',
     batt: 'Battery', chglimit: 'Charge limit', chgoff: 'Off',
-    chg_hint: 'Charging stops at this level and resumes 5% below it.', chg_held: 'Charging is paused now.', chg_stopped: 'Limit service is not running.',
+    chg_held: 'Charging is paused now.', chg_stopped: 'Limit service is not running.',
     anim: 'Animations', animspeed: 'Animation speed', an1: 'Default', an05: 'Fast', an0: 'Off',
     pow_applied: 'Applied immediately and saved for boot.', pow_live: 'Current CPU: ',
     su_title: 'Setup', su_text: 'The app needs its Magisk module (included in this app). Root access is required.',
@@ -158,10 +161,10 @@ var TEXT = {
     su_none: 'Module is not installed.', su_old: 'Module version differs from the app.', su_noroot: 'No root access. Allow it in Magisk and retry.',
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', statusbar: 'Статус-бар', volume: 'Панель громкости', shade: 'Шторка и уведомления', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
-    settings: 'Приложение «Настройки»', sound: 'Звук', apply: 'Изменения вступают в силу после перезагрузки.', saved: 'Сохранено. Нужна перезагрузка.',
-    failed: 'Не удалось сохранить', nostate: '', reboot: 'Удерживайте для перезагрузки', holding: 'Держите…',
+    settings: 'Приложение «Настройки»', sound: 'Звук', saved: 'Сохранено. Нужна перезагрузка.',
+    failed: 'Не удалось сохранить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
     up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', tap: 'Коротко', hold: 'Долго', general: 'Общее', time: 'Удержание', sec: ' с',
-    reset: 'Сбросить кнопки', running: 'Служба кнопок работает', stopped: 'Служба кнопок не запущена',
+    reset: 'Сбросить кнопки',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',
     p_bat: 'Максимум батареи', p_bat_d: 'powersave — минимальная частота',
@@ -169,7 +172,7 @@ var TEXT = {
     p_perf: 'Максимум производительности', p_perf_d: 'performance — максимальная частота',
     sbar: 'Статус-бар', ic_volume: 'Значок громкости', ic_battery: 'Значок батареи', ic_clock: 'Часы по центру',
     batt: 'Батарея', chglimit: 'Лимит заряда', chgoff: 'Выкл',
-    chg_hint: 'Зарядка остановится на этом уровне и продолжится при падении на 5%.', chg_held: 'Сейчас зарядка на паузе.', chg_stopped: 'Служба лимита не запущена.',
+    chg_held: 'Сейчас зарядка на паузе.', chg_stopped: 'Служба лимита не запущена.',
     anim: 'Анимации', animspeed: 'Скорость анимаций', an1: 'По умолчанию', an05: 'Быстро', an0: 'Выкл',
     pow_applied: 'Применено сразу и сохранено после перезагрузки.', pow_live: 'Сейчас CPU: ',
     su_title: 'Установка', su_text: 'Приложению нужен его модуль Magisk (он внутри приложения). Нужен root-доступ.',
@@ -181,9 +184,9 @@ var ACTIONS = ['108', '103', '100', '116', '0'];
 var TIMES = ['300', '400', '500', '600', '800', '1000', '1500'];
 var DEFAULT = ['108', '103', '100', '0', '600'];
 var HOLD_MS = 900;
-var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = 'apply', holdTimer = null;
+var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
-var APP_MOD = '0.17';
+var APP_MOD = '0.21';
 var chg = { limit: 'off', state: '' };
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
@@ -239,7 +242,7 @@ function render() {
   });
   el('animval').textContent = animLabel();
   el('chgval').textContent = chgLabel(chg.limit);
-  el('chgmsg').textContent = chg.limit === 'off' ? '' : chg.state === 'stopped' ? t('chg_stopped') : t('chg_hint') + (chg.state === 'held' ? ' ' + t('chg_held') : '');
+  el('chgmsg').textContent = chg.limit === 'off' ? '' : chg.state === 'stopped' ? t('chg_stopped') : chg.state === 'held' ? t('chg_held') : '';
   el('keymsg').textContent = keymsg ? t(keymsg) : '';
   el('keymsg').className = keymsg === 'running' ? 'hint' : 'hint err';
   el('sysmsg').textContent = t(sysmsg);
@@ -280,7 +283,7 @@ function loadSystem() {
   run('tweaks', 'status').split(/\s+/).forEach(function (l) { var p = l.split('='); sys[p[0]] = p[1]; });
   if (!sys.hires) sysmsg = 'nostate';
   else if (sys.api !== '7' || sys.pending !== '0') { sys = {}; sysmsg = 'pending'; }
-  else if (sysmsg === 'pending' || sysmsg === 'nostate') sysmsg = 'apply';
+  else if (sysmsg === 'pending' || sysmsg === 'nostate') sysmsg = '';
 }
 function loadPower() {
   var r = run('power', 'status').split(/\s+/);
@@ -361,15 +364,8 @@ el('chgrow').onclick = function () {
     o.textContent = chgLabel(v);
     o.onclick = function () {
       el('shade').style.display = 'none';
-      el('chgval').textContent = '⏳';
-      // Откладываем блокирующий вызов, чтобы UI успел обновиться
-      setTimeout(function () {
-        run('charge', 'set ' + v);
-        // Также откладываем загрузку статуса, чтобы не было двойной задержки
-        setTimeout(function () {
-          loadCharge(); render();
-        }, 100);
-      }, 0);
+      run('charge', 'set ' + v);
+      loadCharge(); render();
     };
     menu.appendChild(o);
   });
