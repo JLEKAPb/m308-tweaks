@@ -2,5 +2,5 @@
 out/
 *.keystore
 diag/
-out/
-*.keystorem308-tweaks/assets/m308-tweaks.zip
+m308-tweaks/assets/m308-tweaks.zip
+m308-tweaks/build/
