@@ -18,10 +18,10 @@ A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750)
 | **Sound** | Hi-Res Output for AUX in Poweramp (32 bit, 192 kHz) |
 | **Animations** | Default, Fast or Off |
 | **Buttons** | Remap the hardware Up and Down buttons, with separate short and long press actions |
-| **Battery** | Charge limit (60 to 90 %), stops charging at the limit and resumes 5 % below it. *Experimental* |
+| **Battery** | Charge limit (Off, 60, 70, 80, 85 or 90 %): pauses charging at the chosen level and resumes 5 % below it. Resumes by itself if the cable is unplugged. MediaTek only |
 | **CPU power profile** | Max battery (lowest frequency, also with the screen off), Default, Max performance. Applies instantly |
 | **Quick settings tile** | "CPU profile" tile that cycles the three CPU profiles with one tap |
-| **App** | English and Russian, interface size (+ / -), hold-to-reboot button |
+| **App** | English and Russian, interface size (+ / -), hold-to-apply button (reboots the device) |
 
 Dark theme, status bar and Hi-Res changes need a reboot. The CPU profile and the charge limit apply immediately.
 
@@ -31,14 +31,26 @@ Dark theme, status bar and Hi-Res changes need a reboot. The CPU profile and the
 - Unlocked bootloader and **root with Magisk**
 - Other Oilsky firmware versions or other MediaTek players may differ in file names and paths. Use at your own risk
 
+## Compatibility and risk
+
+Built and tested **only** on the Oilsky M308, Android 9, firmware `T04_55_HIFI_2_16_2.8inch_Oilsky_V1.0_20260402`.
+
+The module replaces `SystemUI`, `framework-res` and `MtkSettings` (systemlessly, through Magisk) and also overlays the audio policy and the key layout files. When it is installed, it compares the SHA-256 of the stock `SystemUI`, `framework-res` and `MtkSettings` with known values and aborts with "different firmware" on a mismatch, so it should refuse to install on another firmware. The audio policy and key layout files are not hash-checked.
+
+Make a full partition backup before you install anything. Use at your own risk, there is no warranty.
+
 ## Install
 
 1. Download `tweaks.apk` from the Releases page and install it: `adb install -r tweaks.apk`
-2. Open **Tweaks** and allow root access in Magisk.
-3. On the first launch tap **Install module** (the Magisk module is inside the app), then reboot with the hold-to-reboot button.
+2. Open **Tweaks** and allow root access in Magisk (also open Magisk -> Superuser and make sure Tweaks is enabled there).
+3. On the first launch tap **Install module** (the Magisk module is inside the app), then reboot with the hold-to-apply button.
 4. Optional: add the **CPU profile** tile to the quick settings panel.
 
 When a new app version carries a newer module, the app offers **Update module**.
+
+## Charge limit
+
+A small background service (`charge.sh`) pauses charging when the battery reaches the chosen level by writing `0 1` to `/proc/mtk_battery_cmd/current_cmd`, and resumes it 5 % below the limit (`0 0`). If the cable is unplugged during the pause, charging is allowed again. It works only on MediaTek devices that have this file. The panel offers Off, 60, 70, 80, 85 and 90 %; the script itself accepts any value from 50 to 99.
 
 ## Uninstall
 
@@ -59,16 +71,24 @@ CPU profile details: the lowest frequency of this CPU is 156 MHz. With the scree
 Requirements: `apktool`, a JDK (`keytool`, `jarsigner`), `adb`, `unzip`, `zip`, `node` (optional, for checks).
 
 ```bash
-git clone https://github.com/ТВОЙ_НИК/m308-tweaks.git && cd m308-tweaks
+git clone https://github.com/JLEKAPb/m308-tweaks.git && cd m308-tweaks
 bash deploy.sh --no-install     # check, pack module, build and sign out/tweaks.apk
 bash deploy.sh                  # same, then install on the device
 ```
 
 The first build creates `tweaks.keystore`. **Keep it safe and do not commit it**: an update signed with another key cannot be installed over the old app.
 
+`module/` is the source of truth. `deploy.sh` packs it into `m308-tweaks/assets/m308-tweaks.zip` (generated, not stored in git) and builds `out/tweaks.apk`. Run the tests with `bash tests/run_tests.sh`.
+
+## Troubleshooting
+
+- **"Module version differs from the app"**: tap **Update module** and reboot.
+- Charge limit status: `wait` = waiting for the limit, `held` = charging is paused, `stopped` = the service is not running (reboot or pick the limit again). Check with: `adb shell su -c 'sh /data/adb/modules/m308_tweaks/charge.sh status'`
+- If a status bar icon is hidden by mistake, use the panel switches or run `adb shell su -c 'settings delete secure icon_blacklist'`.
+
 ## Known limitations
 
-- Charge limit is new and has seen little testing. Check it on your unit before relying on it.
+- Charge limit has been tested on one unit only. Check it on your player before relying on it.
 - Only one device and one firmware version have been tested.
 - Settings that replace system files apply after a reboot.
 
@@ -83,3 +103,5 @@ Modifying system software can break your device. Everything here is provided as 
 ## License
 
 [MIT](LICENSE)
+
+The repo contains files derived from the stock firmware (`module/chunks`, `module/parts`, `module/system`). They belong to their owners (Google/AOSP, MediaTek, Oilsky) and are included only so the module works on the author's firmware. This project is not affiliated with Oilsky or MediaTek. If a rights holder objects, open an issue and the files will be removed. The MIT license covers only the author's own code.
