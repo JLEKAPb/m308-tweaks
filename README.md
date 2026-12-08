@@ -1,0 +1,86 @@
+# Tweaks for Oilsky M308
+
+[Русская версия](README.ru.md)
+
+![Android 9](https://img.shields.io/badge/Android-9-3ddc84) ![Magisk](https://img.shields.io/badge/Magisk-required-00af9c) ![License](https://img.shields.io/badge/license-MIT-blue)
+
+A small black-and-white settings app for the **Oilsky M308** hi-fi player (Android 9, MediaTek MT6750). One screen gives you the tweaks that the stock firmware does not offer: dark system panels, a cleaner status bar, longer battery life, button remapping and Hi-Res output for Poweramp.
+
+<!-- Add screenshots to docs/screenshots/ and uncomment:
+<p align="center"><img src="docs/screenshots/panel.png" width="260"> <img src="docs/screenshots/tile.png" width="260"></p>
+-->
+
+## Features
+
+| Section | What it does |
+| --- | --- |
+| **Dark theme** | Dark Settings app, volume panel, quick settings and notifications |
+| **Status bar** | Hide the volume icon, hide the battery icon (the percentage stays), center the clock |
+| **Sound** | Hi-Res Output for AUX in Poweramp (32 bit, 192 kHz) |
+| **Animations** | Default, Fast or Off |
+| **Buttons** | Remap the hardware Up and Down buttons, with separate short and long press actions |
+| **Battery** | Charge limit (60 to 90 %), stops charging at the limit and resumes 5 % below it. *Experimental* |
+| **CPU power profile** | Max battery (lowest frequency, also with the screen off), Default, Max performance. Applies instantly |
+| **Quick settings tile** | "CPU profile" tile that cycles the three CPU profiles with one tap |
+| **App** | English and Russian, interface size (+ / -), hold-to-reboot button |
+
+Dark theme, status bar and Hi-Res changes need a reboot. The CPU profile and the charge limit apply immediately.
+
+## Requirements
+
+- Oilsky M308, tested on firmware `T04_55_HIFI_2_16_2.8inch_Oilsky_V1.0_20260402` (Android 9)
+- Unlocked bootloader and **root with Magisk**
+- Other Oilsky firmware versions or other MediaTek players may differ in file names and paths. Use at your own risk
+
+## Install
+
+1. Download `tweaks.apk` from the Releases page and install it: `adb install -r tweaks.apk`
+2. Open **Tweaks** and allow root access in Magisk.
+3. On the first launch tap **Install module** (the Magisk module is inside the app), then reboot with the hold-to-reboot button.
+4. Optional: add the **CPU profile** tile to the quick settings panel.
+
+When a new app version carries a newer module, the app offers **Update module**.
+
+## Uninstall
+
+1. In Magisk, remove the **Tweaks** module and reboot. Everything the module changed (system files are replaced systemlessly) goes back to stock.
+2. Remove the app: `adb uninstall local.m308.tweaks`
+3. If charging ever seems stuck, release it: `adb shell "su -c 'echo 0 0 > /proc/mtk_battery_cmd/current_cmd'"`
+
+## How it works
+
+- **App**: an Android WebView shows a single HTML page (`webroot/index.html`). A tiny bridge exposes `ksu.exec(cmd)`, which runs `su -c cmd`. The app code is written in smali and built with apktool, no Android SDK needed.
+- **Module** (`module/`): Magisk module with shell scripts (`power.sh`, `charge.sh`, `keys.sh`, `tweaks.sh`). Status bar and dark theme changes are modified `SystemUI` and framework resources. The needed variants are stored in `chunks/` and assembled on install.
+- **Tile**: a `TileService` in the same app that calls `power.sh`.
+
+CPU profile details: the lowest frequency of this CPU is 156 MHz. With the screen off, the MediaTek PPM policy `LCM_OFF` raises it to 598 MHz, so Max battery switches that policy off.
+
+## Build from source
+
+Requirements: `apktool`, a JDK (`keytool`, `jarsigner`), `adb`, `unzip`, `zip`, `node` (optional, for checks).
+
+```bash
+git clone https://github.com/ТВОЙ_НИК/m308-tweaks.git && cd m308-tweaks
+bash deploy.sh --no-install     # check, pack module, build and sign out/tweaks.apk
+bash deploy.sh                  # same, then install on the device
+```
+
+The first build creates `tweaks.keystore`. **Keep it safe and do not commit it**: an update signed with another key cannot be installed over the old app.
+
+## Known limitations
+
+- Charge limit is new and has seen little testing. Check it on your unit before relying on it.
+- Only one device and one firmware version have been tested.
+- Settings that replace system files apply after a reboot.
+
+## Contributing
+
+Issues and pull requests are welcome, especially reports for other firmware versions. Please include the output of `adb shell getprop ro.build.display.id` and what you tried.
+
+## Disclaimer
+
+Modifying system software can break your device. Everything here is provided as is, without any warranty. You are responsible for your own player.
+
+## License
+
+[MIT](LICENSE)

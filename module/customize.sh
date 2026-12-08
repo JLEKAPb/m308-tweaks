@@ -1,0 +1,93 @@
+set_perm "$MODPATH/m308keys" 0 0 0755
+"$MODPATH/m308keys" --test || abort "! m308keys failed (code $?), module not installed"
+ui_print "- buttons found, OK"
+
+MODS=${M308_MODS:-/data/adb/modules}
+SYSROOT=${M308_SYSROOT:-}
+SELF=$MODS/m308_tweaks
+HIRES=$MODS/m308_hires
+UI=system/priv-app/MtkSystemUI/MtkSystemUI.apk
+SET=system/priv-app/MtkSettings/MtkSettings.apk
+RES=system/framework/framework-res.apk
+AP=system/vendor/etc/audio_policy.conf
+APX=system/vendor/etc/audio_policy_configuration.xml
+
+# place FILE ON CONTEXT: shipped in parts/, moved to system/ when enabled
+place() {
+    mkdir -p "$MODPATH/${1%/*}" "$MODPATH/parts/${1%/*}"
+    f=$MODPATH/parts/$1
+    if [ "$2" = 1 ]; then mv "$f" "$MODPATH/$1" || abort "! cannot move $1"; f=$MODPATH/$1; fi
+    chmod 0644 "$f"
+    chcon "$3" "$f" 2>/dev/null
+}
+hash() { sha256sum "$1" 2>/dev/null | cut -d" " -f1; }
+# variant HASH: prints the bits of a SystemUI file (00000 = stock), fails if unknown
+variant() {
+    [ "$1" = 3968d4b297d5ea4117d3b1685bfb707fb4b81752261206336f7fe9285690ecd4 ] && { echo 00000; return; }
+    # ui.legacy: files made by older versions of the panel (fewer bits), mapped to the current ones
+    for lf in ui.list ui.legacy; do
+        while read -r b s rest; do [ "$s" = "$1" ] && { echo "$b"; return; }; done < "$MODPATH/$lf"
+    done
+    return 1
+}
+# check FILE STOCK PATCHED: firmware must match; cur=1 if the dark file is active now
+check() {
+    case "$(hash "$SYSROOT/$1")" in
+        "$3") cur=1 ;;
+        "$2") cur=0 ;;
+        *) abort "! different firmware: /$1" ;;
+    esac
+    [ "$(hash "$MODPATH/parts/$1")" = "$3" ] || abort "! damaged file in zip: $1"
+}
+
+live=$(variant "$(hash "$SYSROOT/$UI")") || abort "! different firmware: /$UI"
+check $RES 90adcc1b32cf0538310e37f034623dd1e4dac0309f921b60e3c8313835fee687 2cbaf5f9a54356cea841e3d7e3ad4347360f11148cef27d9e78ad6e26f08fd2b
+res_live=$cur
+check $SET 34a77c9c8964e9911203071ebdf081c3ca6fceb556c347b32db382412d1afd0e b9dc9acde6788fa41d5b163c68dd9d179ef81d05f3b3c8610786204f552992e5
+set_live=$cur
+
+# keep what was chosen in the previous version of the panel, otherwise what is active now
+if [ -f "$SELF/ui.state" ]; then
+    bits=$(cat "$SELF/ui.state")
+    case "$bits" in
+        [01][01][01]) s=${bits%??}; bits=$s$s$s${bits#?} ;;      # 0.13/0.14: statusbar volume shade
+        [01][01][01][01]) bits=${bits%??}0${bits#??} ;;          # 0.15: battery audio volume shade
+    esac
+elif [ -f "$SELF/$UI" ]; then bits=11111
+elif [ -f "$SELF/parts/$UI" ]; then bits=00000
+else bits=$live
+fi
+sh "$MODPATH/tweaks.sh" build "$bits" || abort "! cannot assemble SystemUI ($bits)"
+ui_print "- battery icon / volume icon / clock / volume panel / quick settings: $bits"
+
+shade=${bits#????}
+if [ ! -f "$SELF/ui.state" ] && [ ! -f "$SELF/$UI" ] && [ ! -f "$SELF/parts/$UI" ]; then
+    [ "$res_live" = 1 ] && shade=1
+fi
+place $RES "$shade" u:object_r:system_file:s0
+
+on=$set_live
+if [ -f "$SELF/$SET" ]; then on=1; elif [ -f "$SELF/parts/$SET" ]; then on=0; fi
+place $SET $on u:object_r:system_file:s0
+ui_print "- dark settings: $on"
+
+# audio files ship in system/, so Magisk gives them the same permissions as in a plain module
+HIREPO=$MODS/m308_hires_audio
+hi=0
+if [ -d "$HIREPO" ] && [ ! -f "$HIREPO/disable" ]; then hi=1
+elif [ -f "$SELF/$AP" ]; then hi=1
+elif [ ! -f "$SELF/parts/$AP" ]; then [ -d "$HIRES" ] && [ ! -f "$HIRES/disable" ] && hi=1
+fi
+if [ $hi = 0 ]; then
+    mkdir -p "$MODPATH/parts/${AP%/*}"
+    for f in $AP $APX; do mv "$MODPATH/$f" "$MODPATH/parts/$f" || abort "! cannot move $f"; done
+fi
+ui_print "- hi-res: $hi"
+
+# the new module replaces the old separate ones
+for m in m308_keys m308_dark_theme m308_statusbar m308_dark_settings m308_dark_notif m308_hires m308_hires_audio; do
+    if [ -d "$MODS/$m" ]; then
+        touch "$MODS/$m/remove"
+        ui_print "- old module $m will be removed on reboot"
+    fi
+done
