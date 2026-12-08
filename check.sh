@@ -30,17 +30,23 @@ echo "Checking Webroot JavaScript..."
 INDEX_HTML="$MODULE_DIR/webroot/index.html"
 if [ -f "$INDEX_HTML" ]; then
     if command -v node >/dev/null 2>&1; then
-        # Simple JS syntax check - just verify the file can be parsed
-        # We check for obvious syntax issues by running node with -c if available
-        if node -c "$INDEX_HTML" 2>/dev/null; then
-            echo "  OK: index.html JavaScript syntax valid"
+        # Extract JavaScript from <script> tags and check syntax
+        JS_TMP=$(mktemp --suffix=.js)
+        sed -n '/<script>/,/<\/script>/p' "$INDEX_HTML" | sed 's/.*<script>//;s/<\/script>.*//' > "$JS_TMP"
+        if [ -s "$JS_TMP" ]; then
+            if node -c "$JS_TMP" 2>/dev/null; then
+                echo "  OK: index.html JavaScript syntax valid"
+            else
+                echo "  FAIL: index.html JavaScript syntax error"
+                node -c "$JS_TMP" || true
+                ERRORS=$((ERRORS + 1))
+            fi
         else
-            echo "  WARNING: index.html JavaScript syntax check failed (node -c)"
-            ERRORS=$((ERRORS + 1))
+            echo "  WARNING: No JavaScript found in index.html"
         fi
+        rm -f "$JS_TMP"
     else
         echo "  WARNING: node not installed, skipping JS syntax check"
-        echo "  (install node.js for JavaScript validation)"
     fi
 else
     echo "  MISSING: $INDEX_HTML"
@@ -50,25 +56,24 @@ echo ""
 
 # --- Verify XML manifest and resources ---
 echo "Verifying Android resources..."
-ANDROIDMANIFEST="$MODULE_DIR/AndroidManifest.xml"
-if [ -f "$ANDROIDMANIFEST" ]; then
-    # Basic checks: file exists and has content
-    if grep -q "package=" "$ANDROIDMANIFEST" && grep -q "android:versionCode" "$ANDROIDMANIFEST"; then
-        echo "  OK: AndroidManifest.xml has required elements"
+MANIFEST="$PROJECT_DIR/m308-tweaks/AndroidManifest.xml"
+if [ -f "$MANIFEST" ]; then
+    if grep -q "package=" "$MANIFEST"; then
+        echo "  OK: AndroidManifest.xml exists and looks valid"
     else
-        echo "  WARNING: AndroidManifest.xml missing some expected elements"
+        echo "  FAIL: AndroidManifest.xml invalid"
         ERRORS=$((ERRORS + 1))
     fi
 else
-    echo "  WARNING: AndroidManifest.xml not found in module/"
+    echo "  MISSING: $MANIFEST"
     ERRORS=$((ERRORS + 1))
 fi
 
-# Check for resources directory
-if [ -d "$MODULE_DIR/res" ]; then
-    echo "  OK: res/ directory exists"
+APKTOOL_YML="$PROJECT_DIR/m308-tweaks/apktool.yml"
+if [ -f "$APKTOOL_YML" ]; then
+    echo "  OK: apktool.yml exists"
 else
-    echo "  WARNING: res/ directory not found in module/"
+    echo "  MISSING: $APKTOOL_YML"
     ERRORS=$((ERRORS + 1))
 fi
 echo ""

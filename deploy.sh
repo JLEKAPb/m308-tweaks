@@ -8,6 +8,11 @@ ASSETS_DIR="$PROJECT_DIR/m308-tweaks/assets"
 BUILD_SCRIPT="$PROJECT_DIR/build.sh"
 ZIP_SOURCE="$MODULE_DIR/../m308-tweaks/assets/m308-tweaks.zip"  # backup reference
 
+INSTALL=true
+if [[ "${1:-}" == "--no-install" ]]; then
+    INSTALL=false
+fi
+
 # --- check.sh ---
 echo "=== Running check.sh ==="
 bash "$PROJECT_DIR/check.sh"
@@ -44,6 +49,10 @@ bash "$BUILD_SCRIPT"
 echo ""
 
 # --- Install ---
-echo "=== Installing APK ==="
-adb -s 0123456789ABCDEF install -r "$PROJECT_DIR/out/tweaks.apk"
-echo "Install complete."
+if [ "$INSTALL" = true ]; then
+    echo "=== Installing APK ==="
+    adb -s 0123456789ABCDEF install -r "$PROJECT_DIR/out/tweaks.apk"
+    echo "Install complete."
+else
+    echo "=== Skipping installation (--no-install) ==="
+fi
