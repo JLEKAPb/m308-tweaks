@@ -66,20 +66,6 @@ A small background service (`charge.sh`) pauses charging when the battery reache
 
 CPU profile details: the lowest frequency of this CPU is 156 MHz. With the screen off, the MediaTek PPM policy `LCM_OFF` raises it to 598 MHz, so Max battery switches that policy off.
 
-## Build from source
-
-Requirements: `apktool`, a JDK (`keytool`, `jarsigner`), `adb`, `unzip`, `zip`, `node` (optional, for checks).
-
-```bash
-git clone https://github.com/JLEKAPb/m308-tweaks.git && cd m308-tweaks
-bash deploy.sh --no-install     # check, pack module, build and sign out/tweaks.apk
-bash deploy.sh                  # same, then install on the device
-```
-
-The first build creates `tweaks.keystore`. **Keep it safe and do not commit it**: an update signed with another key cannot be installed over the old app.
-
-`module/` is the source of truth. `deploy.sh` packs it into `m308-tweaks/assets/m308-tweaks.zip` (generated, not stored in git) and builds `out/tweaks.apk`. Run the tests with `bash tests/run_tests.sh`.
-
 ## Troubleshooting
 
 - **"Module version differs from the app"**: tap **Update module** and reboot.
@@ -91,10 +77,6 @@ The first build creates `tweaks.keystore`. **Keep it safe and do not commit it**
 - Charge limit has been tested on one unit only. Check it on your player before relying on it.
 - Only one device and one firmware version have been tested.
 - Settings that replace system files apply after a reboot.
-
-## Contributing
-
-Issues and pull requests are welcome, especially reports for other firmware versions. Please include the output of `adb shell getprop ro.build.display.id` and what you tried.
 
 ## Disclaimer
 
