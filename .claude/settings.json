@@ -11,7 +11,8 @@
       "Bash(cp:*)",
       "Bash(mkdir:*)",
       "Bash(unzip:*)",
-      "Bash(zip:*)"
+      "Bash(zip:*)",
+      "Bash(git push:*)"
     ],
     "defaultMode": "acceptEdits"
   }

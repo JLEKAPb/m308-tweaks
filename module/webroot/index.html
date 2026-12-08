@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tweaks</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000;color:#f2f2f2;font-family:Roboto,sans-serif;font-size:15px}
+body{padding:10px 12px 18px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{margin:0;font-size:19px;font-weight:700}
+h1 small{display:block;font-size:11px;font-weight:400;color:#888;letter-spacing:.5px}
+#log{white-space:pre-wrap;color:#888;font-size:11px;margin:10px 6px}
+#size{display:flex;background:#141414;border-radius:20px;padding:3px;margin-right:8px}
+#size div{width:30px;text-align:center;padding:2px 0;border-radius:16px;font-size:17px;line-height:20px;color:#fff}
+#size div.off{color:#444}
+.hr{display:flex;align-items:center}
+#lang,#tabs{display:flex;background:#141414;border-radius:20px;padding:3px}
+#lang div{padding:4px 10px;border-radius:16px;font-size:12px;color:#888}
+#tabs div{flex:1;text-align:center;padding:8px 0;border-radius:18px;color:#888;font-weight:500}
+#lang div.on,#tabs div.on{background:#fff;color:#000}
+h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:14px 6px 6px}
+.card{background:#111;border:1px solid #222;border-radius:14px;padding:0 14px}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:8px 0}
+.row+.row{border-top:1px solid #222}
+.row>div:first-child{padding-right:10px}
+.sub{color:#888;font-size:12px;margin-top:2px}
+.val{color:#aaa;font-size:14px;text-align:right;white-space:nowrap}
+.val:after{content:" \203A";color:#666}
+.radio{flex:none;width:20px;height:20px;border-radius:10px;border:2px solid #555;position:relative}
+.radio.on{border-color:#fff}
+.radio.on:after{content:"";position:absolute;top:4px;left:4px;width:8px;height:8px;border-radius:4px;background:#fff}
+.sw{flex:none;width:44px;height:26px;border-radius:13px;background:#333;position:relative}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#aaa}
+.sw.on{background:#fff}
+.sw.on:after{left:21px;background:#000}
+.sw.na{opacity:.25}
+.page{display:none}.page.on{display:block}
+.hint{color:#888;font-size:12px;margin:10px 6px;min-height:16px}
+.hint.err{color:#fff;font-weight:700}
+.btn{display:block;width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid #fff;background:#000;color:#fff;font-size:14px;font-weight:500;outline:none;-webkit-appearance:none}
+.btn:focus,.btn:focus-visible,.btn:active{outline:none;box-shadow:none}
+#shade{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end}
+#menu{width:100%;max-height:92%;overflow:auto;background:#111;border-top:1px solid #333;border-radius:18px 18px 0 0;padding:6px 0}
+.reboot-btn{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none}
+.reboot-btn i{position:absolute;left:0;top:0;bottom:0;width:0;background:#444}
+.reboot-btn.holding i{width:100%;transition:width 0.9s linear}
+.reboot-btn span{position:relative}
+.opt{padding:12px 20px;font-size:16px}
+.opt.on{color:#fff;font-weight:700}
+.opt.on:after{content:"\2713";float:right}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tweaks<small>OilSky M308</small></h1>
+  <div class="hr"><div id="size"><div id="szm">−</div><div id="szp">+</div></div><div id="lang"><div data-l="en">EN</div><div data-l="ru">RU</div></div></div>
+</header>
+
+<div class="page" id="system">
+  <h2 data-t="theme"></h2>
+  <div class="card">
+    <div class="row" data-g="settings"><div data-t="settings"></div><div class="sw na"></div></div>
+    <div class="row" data-g="volume"><div data-t="volume"></div><div class="sw na"></div></div>
+    <div class="row" data-g="shade"><div data-t="shade"></div><div class="sw na"></div></div>
+  </div>
+  <h2 data-t="sbar"></h2>
+  <div class="card">
+    <div class="row" data-g="aud"><div data-t="ic_volume"></div><div class="sw na"></div></div>
+    <div class="row" data-g="bat"><div data-t="ic_battery"></div><div class="sw na"></div></div>
+    <div class="row" data-g="clk"><div data-t="ic_clock"></div><div class="sw na"></div></div>
+  </div>
+  <h2 data-t="sound"></h2>
+  <div class="card">
+    <div class="row" data-g="hires"><div>Hi-Res Output for AUX in Poweramp</div><div class="sw na"></div></div>
+  </div>
+  <h2 data-t="anim"></h2>
+  <div class="card">
+    <div class="row" id="animrow"><div data-t="animspeed"></div><div class="val" id="animval"></div></div>
+  </div>
+  <div class="hint" id="sysmsg"></div>
+</div>
+
+<div class="page" id="buttons">
+  <h2 data-t="up"></h2>
+  <div class="card">
+    <div class="row" data-k="0"><div data-t="tap"></div><div class="val"></div></div>
+    <div class="row" data-k="1"><div data-t="hold"></div><div class="val"></div></div>
+  </div>
+  <h2 data-t="down"></h2>
+  <div class="card">
+    <div class="row" data-k="2"><div data-t="tap"></div><div class="val"></div></div>
+    <div class="row" data-k="3"><div data-t="hold"></div><div class="val"></div></div>
+  </div>
+  <div class="hint" id="keymsg"></div>
+</div>
+
+<div class="page" id="power">
+  <h2 data-t="batt"></h2>
+  <div class="card">
+    <div class="row" id="chgrow"><div data-t="chglimit"></div><div class="val" id="chgval"></div></div>
+  </div>
+  <div class="hint" id="chgmsg"></div>
+
+  <h2 data-t="cpupreset"></h2>
+  <div class="card">
+    <div class="row" data-m="battery">
+      <div><div data-t="p_bat"></div><div class="sub" data-t="p_bat_d"></div></div>
+      <div class="radio"></div>
+    </div>
+    <div class="row" data-m="default">
+      <div><div data-t="p_def"></div><div class="sub" data-t="p_def_d"></div></div>
+      <div class="radio"></div>
+    </div>
+    <div class="row" data-m="performance">
+      <div><div data-t="p_perf"></div><div class="sub" data-t="p_perf_d"></div></div>
+      <div class="radio"></div>
+    </div>
+  </div>
+  <div class="hint" id="powmsg"></div>
+</div>
+
+<div class="page" id="tail">
+  <button type="button" class="btn reboot-btn" data-reboot="1"><i></i><span></span></button>
+</div>
+
+<div class="page" id="setup">
+  <h2 data-t="su_title"></h2>
+  <div class="card"><div class="row"><div data-t="su_text"></div></div></div>
+  <div class="hint" id="sumsg"></div>
+  <button type="button" class="btn" id="inst"></button>
+  <button type="button" class="btn reboot-btn" id="surb" data-reboot="1" style="display:none"><i></i><span></span></button>
+  <pre id="log"></pre>
+</div>
+
+<div id="shade"><div id="menu"></div></div>
+<script>
+var TEXT = {
+  en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', statusbar: 'Status bar', volume: 'Volume panel', shade: 'Quick settings and Notifications', pending: 'Reboot first to finish the update.',
+    settings: 'Settings App', sound: 'Sound', apply: 'Changes apply after a reboot.', saved: 'Saved. Reboot to apply.',
+    failed: 'Could not save', nostate: '', reboot: 'Hold to reboot', holding: 'Keep holding…',
+    up: 'Up button', down: 'Down button', tap: 'Tap', hold: 'Hold', general: 'General', time: 'Hold time', sec: ' s',
+    reset: 'Reset buttons', running: 'Button service is running', stopped: 'Button service is not running',
+    a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
+    cpupreset: 'CPU power profile',
+    p_bat: 'Max battery', p_bat_d: 'powersave — lowest frequency',
+    p_def: 'Default', p_def_d: 'interactive — adaptive scaling',
+    p_perf: 'Max performance', p_perf_d: 'performance — maximum frequency',
+    sbar: 'Status bar', ic_volume: 'Volume icon', ic_battery: 'Battery icon', ic_clock: 'Center clock',
+    batt: 'Battery', chglimit: 'Charge limit', chgoff: 'Off',
+    chg_hint: 'Charging stops at this level and resumes 5% below it.', chg_held: 'Charging is paused now.', chg_stopped: 'Limit service is not running.',
+    anim: 'Animations', animspeed: 'Animation speed', an1: 'Default', an05: 'Fast', an0: 'Off',
+    pow_applied: 'Applied immediately and saved for boot.', pow_live: 'Current CPU: ',
+    su_title: 'Setup', su_text: 'The app needs its Magisk module (included in this app). Root access is required.',
+    install: 'Install module', update: 'Update module', retry: 'Retry',
+    su_none: 'Module is not installed.', su_old: 'Module version differs from the app.', su_noroot: 'No root access. Allow it in Magisk and retry.',
+    su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
+  ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', statusbar: 'Статус-бар', volume: 'Панель громкости', shade: 'Шторка и уведомления', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
+    settings: 'Приложение «Настройки»', sound: 'Звук', apply: 'Изменения вступают в силу после перезагрузки.', saved: 'Сохранено. Нужна перезагрузка.',
+    failed: 'Не удалось сохранить', nostate: '', reboot: 'Удерживайте для перезагрузки', holding: 'Держите…',
+    up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', tap: 'Коротко', hold: 'Долго', general: 'Общее', time: 'Удержание', sec: ' с',
+    reset: 'Сбросить кнопки', running: 'Служба кнопок работает', stopped: 'Служба кнопок не запущена',
+    a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
+    cpupreset: 'Профиль мощности CPU',
+    p_bat: 'Максимум батареи', p_bat_d: 'powersave — минимальная частота',
+    p_def: 'Дефолтное', p_def_d: 'interactive — стандартное автоуправление',
+    p_perf: 'Максимум производительности', p_perf_d: 'performance — максимальная частота',
+    sbar: 'Статус-бар', ic_volume: 'Значок громкости', ic_battery: 'Значок батареи', ic_clock: 'Часы по центру',
+    batt: 'Батарея', chglimit: 'Лимит заряда', chgoff: 'Выкл',
+    chg_hint: 'Зарядка остановится на этом уровне и продолжится при падении на 5%.', chg_held: 'Сейчас зарядка на паузе.', chg_stopped: 'Служба лимита не запущена.',
+    anim: 'Анимации', animspeed: 'Скорость анимаций', an1: 'По умолчанию', an05: 'Быстро', an0: 'Выкл',
+    pow_applied: 'Применено сразу и сохранено после перезагрузки.', pow_live: 'Сейчас CPU: ',
+    su_title: 'Установка', su_text: 'Приложению нужен его модуль Magisk (он внутри приложения). Нужен root-доступ.',
+    install: 'Установить модуль', update: 'Обновить модуль', retry: 'Повторить',
+    su_none: 'Модуль не установлен.', su_old: 'Версия модуля отличается от приложения.', su_noroot: 'Нет root-доступа. Разрешите его в Magisk и повторите.',
+    su_pending: 'Установлено. Перезагрузите, чтобы завершить.', su_busy: 'Установка…', su_fail: 'Не удалось установить. Подробности ниже.' }
+};
+var ACTIONS = ['108', '103', '100', '116', '0'];
+var TIMES = ['300', '400', '500', '600', '800', '1000', '1500'];
+var DEFAULT = ['108', '103', '100', '0', '600'];
+var HOLD_MS = 900;
+var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = 'apply', holdTimer = null;
+var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
+var APP_MOD = '0.17';
+var chg = { limit: 'off', state: '' };
+var CHG = ['off', '60', '70', '80', '85', '90'];
+var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
+var SIZES = [100, 125, 150], sizeI = 1;
+try { var sv = localStorage.getItem('size'); if (sv !== null && Number(sv) >= 0 && Number(sv) < SIZES.length) sizeI = Number(sv); } catch (e) {}
+function applySize() {
+  document.body.style.zoom = SIZES[sizeI] / 100;
+  el('szm').className = sizeI === 0 ? 'off' : '';
+  el('szp').className = sizeI === SIZES.length - 1 ? 'off' : '';
+}
+var setup = { state: 'ok', msg: '', log: '' };
+
+function el(id) { return document.getElementById(id); }
+function each(q, f) { Array.prototype.forEach.call(document.querySelectorAll(q), f); }
+function t(k) { return TEXT[lang][k]; }
+function run(script, args) {
+  if (typeof ksu === 'undefined') return '';
+  var o = String(ksu.exec('sh /data/adb/modules/m308_tweaks/' + script + '.sh ' + args)).trim();
+  return o.split('\n').pop().trim();
+}
+function sh(cmd) {
+  if (typeof ksu === 'undefined') return '';
+  return String(ksu.exec(cmd)).trim().split('\n').pop().trim();
+}
+function loadCharge() {
+  var r = run('charge', 'status').split(/\s+/);
+  chg.limit = r[0] && r[0] !== 'off' && /^[0-9]+$/.test(r[0]) ? r[0] : 'off';
+  chg.state = r[1] || '';
+}
+function chgLabel(v) { return v === 'off' ? t('chgoff') : v + '%'; }
+function animLabel() { return ANIM_KEY[anim] ? t(ANIM_KEY[anim]) : anim + '\u00d7'; }
+function loadAnim() {
+  var v = sh('settings get global window_animation_scale');
+  anim = (v === '' || v === 'null') ? '1' : String(Number(v));
+  if (anim === 'NaN') anim = '1';
+}
+function label(i, v) { return i === 4 ? (v / 1000) + t('sec') : t('a' + v); }
+
+function render() {
+  each('[data-t]', function (n) { n.textContent = t(n.getAttribute('data-t')); });
+  each('#lang div', function (n) { n.className = n.getAttribute('data-l') === lang ? 'on' : ''; });
+  each('[data-k]', function (row) {
+    var i = Number(row.getAttribute('data-k'));
+    row.querySelector('.val').textContent = label(i, keys[i]);
+  });
+  each('[data-g]', function (row) {
+    var v = sys[row.getAttribute('data-g')];
+    row.querySelector('.sw').className = v === '1' ? 'sw on' : v === '0' ? 'sw' : 'sw na';
+  });
+  each('[data-m]', function (row) {
+    var m = row.getAttribute('data-m');
+    row.querySelector('.radio').className = m === pow.preset ? 'radio on' : 'radio';
+  });
+  el('animval').textContent = animLabel();
+  el('chgval').textContent = chgLabel(chg.limit);
+  el('chgmsg').textContent = chg.limit === 'off' ? '' : chg.state === 'stopped' ? t('chg_stopped') : t('chg_hint') + (chg.state === 'held' ? ' ' + t('chg_held') : '');
+  el('keymsg').textContent = keymsg ? t(keymsg) : '';
+  el('keymsg').className = keymsg === 'running' ? 'hint' : 'hint err';
+  el('sysmsg').textContent = t(sysmsg);
+  el('sysmsg').className = sysmsg === 'failed' || sysmsg === 'nostate' || sysmsg === 'pending' ? 'hint err' : 'hint';
+  if (pow.err) {
+    el('powmsg').textContent = t(pow.err);
+    el('powmsg').className = 'hint err';
+  } else if (pow.live) {
+    var mhz = pow.freq ? Math.round(pow.freq / 1000) + ' MHz' : '';
+    var info = t('pow_live') + pow.live + (mhz ? ' (' + mhz + ')' : '');
+    el('powmsg').textContent = pow.applied ? t('pow_applied') + ' ' + info : info;
+    el('powmsg').className = 'hint';
+  } else {
+    el('powmsg').textContent = '';
+    el('powmsg').className = 'hint';
+  }
+  var st = setup.state;
+  el('inst').textContent = t(st === 'noroot' ? 'retry' : st === 'none' ? 'install' : 'update');
+  el('inst').style.display = st === 'pending' ? 'none' : '';
+  el('surb').style.display = st === 'pending' ? '' : 'none';
+  el('sumsg').textContent = t(setup.msg || ('su_' + st));
+  el('sumsg').className = st === 'ok' || setup.msg === 'su_busy' ? 'hint' : 'hint err';
+  el('log').textContent = setup.log;
+  each('.reboot-btn', function (btn) {
+    btn.querySelector('span').textContent = t(holdTimer ? 'holding' : 'reboot');
+    btn.className = holdTimer ? 'btn reboot-btn holding' : 'btn reboot-btn';
+  });
+}
+
+function loadKeys() {
+  var r = run('keys', 'status').split(/\s+/);
+  if (r.length !== 6) { keymsg = 'nostate'; return; }
+  keys = r.slice(0, 5);
+  keymsg = r[5] === '1' ? 'running' : 'stopped';
+}
+function loadSystem() {
+  sys = {};
+  run('tweaks', 'status').split(/\s+/).forEach(function (l) { var p = l.split('='); sys[p[0]] = p[1]; });
+  if (!sys.hires) sysmsg = 'nostate';
+  else if (sys.api !== '7' || sys.pending !== '0') { sys = {}; sysmsg = 'pending'; }
+  else if (sysmsg === 'pending' || sysmsg === 'nostate') sysmsg = 'apply';
+}
+function loadPower() {
+  var r = run('power', 'status').split(/\s+/);
+  if (r.length !== 3) { pow.err = 'nostate'; return; }
+  pow.preset = r[0];
+  pow.live = r[1];
+  pow.freq = Number(r[2]) || 0;
+  pow.err = false;
+}
+function saveKeys(next) {
+  if (run('keys', 'set ' + next.join(' ')) === 'ok') loadKeys(); else keymsg = 'failed';
+  render();
+}
+function savePower(mode) {
+  if (run('power', 'set ' + mode) === 'ok') {
+    pow.applied = true;
+    loadPower();
+  } else {
+    pow.err = 'failed';
+  }
+  render();
+}
+function showAll() {
+  each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
+  stopHold();
+  loadSystem(); loadAnim(); loadCharge(); loadKeys();
+  pow.applied = false; loadPower();
+  render();
+  window.scrollTo(0, 0);
+}
+
+each('#lang div', function (n) {
+  n.onclick = function () {
+    lang = n.getAttribute('data-l');
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+    if (setup.state === 'ok') run('tweaks', 'lang ' + lang);
+    render();
+  };
+});
+each('[data-g]', function (row) {
+  row.onclick = function () {
+    var g = row.getAttribute('data-g'), v = sys[g];
+    if (v !== '0' && v !== '1') return;
+    var ok = run('tweaks', 'set ' + g + ' ' + (v === '1' ? '0' : '1')) === 'ok';
+    sysmsg = ok ? 'saved' : 'failed';
+    loadSystem(); render();
+  };
+});
+each('[data-m]', function (row) {
+  row.onclick = function () {
+    savePower(row.getAttribute('data-m'));
+  };
+});
+each('[data-k]', function (row) {
+  row.onclick = function () {
+    var i = Number(row.getAttribute('data-k')), menu = el('menu');
+    menu.textContent = '';
+    (i === 4 ? TIMES : ACTIONS).forEach(function (v) {
+      var o = document.createElement('div');
+      o.className = v === keys[i] ? 'opt on' : 'opt';
+      o.textContent = label(i, v);
+      o.onclick = function () {
+        var next = keys.slice(); next[i] = v;
+        el('shade').style.display = 'none';
+        saveKeys(next);
+      };
+      menu.appendChild(o);
+    });
+    el('shade').style.display = 'flex';
+  };
+});
+el('chgrow').onclick = function () {
+  var menu = el('menu');
+  menu.textContent = '';
+  CHG.forEach(function (v) {
+    var o = document.createElement('div');
+    o.className = v === chg.limit ? 'opt on' : 'opt';
+    o.textContent = chgLabel(v);
+    o.onclick = function () {
+      el('shade').style.display = 'none';
+      el('chgval').textContent = '⏳';
+      // Откладываем блокирующий вызов, чтобы UI успел обновиться
+      setTimeout(function () {
+        run('charge', 'set ' + v);
+        // Также откладываем загрузку статуса, чтобы не было двойной задержки
+        setTimeout(function () {
+          loadCharge(); render();
+        }, 100);
+      }, 0);
+    };
+    menu.appendChild(o);
+  });
+  el('shade').style.display = 'flex';
+};
+el('animrow').onclick = function () {
+  var menu = el('menu');
+  menu.textContent = '';
+  ANIMS.forEach(function (v) {
+    var o = document.createElement('div');
+    o.className = v === anim ? 'opt on' : 'opt';
+    o.textContent = t(ANIM_KEY[v]);
+    o.onclick = function () {
+      el('shade').style.display = 'none';
+      sh('settings put global window_animation_scale ' + v + '; settings put global transition_animation_scale ' + v +
+         '; settings put global animator_duration_scale ' + v + '; echo ok');
+      loadAnim(); render();
+    };
+    menu.appendChild(o);
+  });
+  el('shade').style.display = 'flex';
+};
+el('shade').onclick = function (e) { if (e.target === el('shade')) el('shade').style.display = 'none'; };
+function startHold() {
+  if (holdTimer) return;
+  holdTimer = setTimeout(function () { holdTimer = null; render(); run('tweaks', 'reboot'); }, HOLD_MS);
+  render();
+}
+function stopHold() {
+  if (!holdTimer) return;
+  clearTimeout(holdTimer); holdTimer = null; render();
+}
+each('.reboot-btn', function (btn) {
+  ['touchstart', 'mousedown'].forEach(function (e) { btn.addEventListener(e, startHold); });
+  ['touchend', 'touchcancel', 'touchmove', 'mouseup', 'mouseleave'].forEach(function (e) { btn.addEventListener(e, stopHold); });
+  btn.oncontextmenu = function (e) { e.preventDefault(); };
+});
+function modState() {
+  if (typeof ksu === 'undefined') return 'ok';
+  var o = String(ksu.exec('if [ -d /data/adb/modules_update/m308_tweaks ]; then echo pending; elif [ -f /data/adb/modules/m308_tweaks/module.prop ]; then sed -n s/^version=//p /data/adb/modules/m308_tweaks/module.prop; else echo none; fi')).trim().split('\n').pop().trim();
+  if (o === '') return 'noroot';
+  if (o === 'pending' || o === 'none') return o;
+  return o === APP_MOD ? 'ok' : 'old';
+}
+function startup() {
+  try { lang = localStorage.getItem('lang') === 'ru' ? 'ru' : 'en'; } catch (e) {}
+  setup.state = modState();
+  setup.msg = '';
+  if (setup.state === 'ok') {
+    if (typeof ksu !== 'undefined') lang = run('tweaks', 'lang') === 'ru' ? 'ru' : 'en';
+    showAll();
+  } else {
+    each('.page', function (p) { p.className = p.id === 'setup' ? 'page on' : 'page'; });
+    render();
+  }
+}
+el('inst').onclick = function () {
+  if (setup.state === 'noroot') { startup(); return; }
+  setup.msg = 'su_busy'; setup.log = ''; render();
+  setTimeout(function () {
+    var apk = typeof ksu.apk === 'function' ? String(ksu.apk()) : '';
+    var cmd = 'U=/data/adb/magisk/busybox; if [ -x $U ]; then U="$U unzip"; else U=unzip; fi; ' +
+      '$U -p ' + apk + ' assets/m308-tweaks.zip > /data/local/tmp/m308-tweaks.zip && ' +
+      'magisk --install-module /data/local/tmp/m308-tweaks.zip; echo exit=$?; rm -f /data/local/tmp/m308-tweaks.zip';
+    var out = String(ksu.exec(cmd)).trim();
+    setup.log = out.split('\n').slice(-14).join('\n');
+    var s = modState();
+    if (s === 'pending') { setup.state = 'pending'; setup.msg = ''; } else { setup.msg = 'su_fail'; }
+    render();
+  }, 80);
+};
+function setSize(d) {
+  var n = sizeI + d;
+  if (n < 0 || n >= SIZES.length) return;
+  sizeI = n;
+  try { localStorage.setItem('size', sizeI); } catch (e) {}
+  applySize();
+}
+el('szm').onclick = function () { setSize(-1); };
+el('szp').onclick = function () { setSize(1); };
+applySize();
+startup();
+</script>
+</body>
+</html>
