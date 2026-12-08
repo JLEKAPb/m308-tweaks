@@ -1,10 +1,10 @@
-# Tweaks for Oilsky M308
+# Tweaks for Oilsky M308 Player
 
 [Русская версия](README.ru.md)
 
 ![Android 9](https://img.shields.io/badge/Android-9-3ddc84) ![Magisk](https://img.shields.io/badge/Magisk-required-00af9c) ![License](https://img.shields.io/badge/license-MIT-blue)
 
-A small black-and-white settings app for the **Oilsky M308** hi-fi player (Android 9, MediaTek MT6750). One screen gives you the tweaks that the stock firmware does not offer: dark system panels, a cleaner status bar, longer battery life, button remapping and Hi-Res output for Poweramp.
+A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750). One screen gives you the tweaks that the stock firmware does not offer: dark system panels, a cleaner status bar, longer battery life, button remapping and Hi-Res output for Poweramp.
 
 <p align="center"><img src="docs/screenshots/panel.png" width="260"> <img src="docs/screenshots/tile.png" width="260"><br><img src="docs/screenshots/battery.png" width="260"> <img src="docs/screenshots/poweramp.png" width="260"></p>
 
