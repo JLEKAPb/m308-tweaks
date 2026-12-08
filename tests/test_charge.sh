@@ -12,6 +12,33 @@ PASS=0
 FAIL=0
 TEST_DIR=$(mktemp -d)
 
+# Cleanup: stop daemon, kill leftover processes, remove temp dir
+cleanup() {
+    # Stop the daemon gracefully first
+    if [ -n "${M308_DATA:-}" ] && [ -f "${M308_DATA}/charge.pid" ]; then
+        pid=$(cat "${M308_DATA}/charge.pid" 2>/dev/null) || true
+        if [ -n "$pid" ]; then
+            # Try graceful stop
+            M308_DATA_backup="$M308_DATA"
+            M308_CMD_backup="$M308_CMD"
+            M308_PS_backup="$M308_PS"
+            M308_WL_backup="$M308_WL"
+            M308_TICK_backup="$M308_TICK"
+            export M308_DATA M308_CMD M308_PS M308_WL M308_TICK
+            sh "$module_dir/charge.sh" set off 2>/dev/null || true
+            # Wait up to 1s for daemon to stop
+            i=0; while [ $i -lt 5 ] && kill -0 "$pid" 2>/dev/null; do sleep 0.2; i=$((i+1)); done
+            # Force kill if still running
+            kill -9 "$pid" 2>/dev/null || true
+        fi
+    fi
+    # Safety net: kill any leftover processes mentioning this test temp dir
+    pkill -f "$TEST_DIR" 2>/dev/null || true
+    # Remove temp dir (ignore errors if already gone)
+    rm -rf "$TEST_DIR" 2>/dev/null || true
+}
+trap cleanup EXIT
+
 pass() { PASS=$((PASS+1)); echo "PASS: $1"; }
 fail() { FAIL=$((FAIL+1)); echo "FAIL: $1"; }
 
@@ -202,9 +229,6 @@ else
     fail "Set off while held: command file should have '0 0' (got: $cmd_content)"
 fi
 
-# Cleanup - ensure no hanging processes
-bash "$module_dir/charge.sh" stop 2>/dev/null || true
-
 # Test 13: Wake unlock check after set off and stop
 # After charge.sh set off and stop, $M308_WL/wake_unlock should contain m308_charge
 echo "--- Test: Wake unlock after set off ---"
@@ -222,7 +246,17 @@ else
     fail "Wake unlock should have m308_charge after stop (got: $result)"
 fi
 
-rm -rf "$TEST_DIR"
+# Test 14: Pipe execution regression test (must complete quickly)
+echo "--- Test: Pipe execution completes quickly ---"
+START=$(date +%s%N)
+bash -c "timeout 3 bash $module_dir/charge.sh set 80 || true" 2>/dev/null
+END=$(date +%s%N)
+ELAPSED=$(( (END - START) / 1000000 ))
+if [ "$ELAPSED" -lt 3000 ]; then
+    pass "Pipe execution completes in ${ELAPSED}ms (< 3000ms)"
+else
+    fail "Pipe execution took ${ELAPSED}ms (should be < 3000ms)"
+fi
 
 echo ""
 echo "=== charge.sh test results: $PASS passed, $FAIL failed ==="
