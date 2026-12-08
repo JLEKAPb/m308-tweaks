@@ -1,0 +1,18 @@
+{
+  "env": {
+    "ANDROID_SERIAL": "0123456789ABCDEF"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(./build.sh:*)",
+      "Bash(bash build.sh:*)",
+      "Bash(adb devices)",
+      "Bash(adb -s 0123456789ABCDEF:*)",
+      "Bash(cp:*)",
+      "Bash(mkdir:*)",
+      "Bash(unzip:*)",
+      "Bash(zip:*)"
+    ],
+    "defaultMode": "acceptEdits"
+  }
+}
