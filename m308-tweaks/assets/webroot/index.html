@@ -148,7 +148,7 @@ var TEXT = {
     p_bat: 'Max battery', p_bat_d: 'powersave — lowest frequency',
     p_def: 'Default', p_def_d: 'interactive — adaptive scaling',
     p_perf: 'Max performance', p_perf_d: 'performance — maximum frequency',
-    sbar: 'Status bar', ic_volume: 'Remove Volume icon', ic_battery: 'Remove Battery icon', ic_clock: 'Center clock',
+    sbar: 'Status bar', ic_volume: 'Volume icon', ic_battery: 'Battery icon', ic_clock: 'Center clock',
     batt: 'Battery', chglimit: 'Charge limit', chgoff: 'Off',
     chg_hint: 'Charging stops at this level and resumes 5% below it.', chg_held: 'Charging is paused now.', chg_stopped: 'Limit service is not running.',
     anim: 'Animations', animspeed: 'Animation speed', an1: 'Default', an05: 'Fast', an0: 'Off',
@@ -167,7 +167,7 @@ var TEXT = {
     p_bat: 'Максимум батареи', p_bat_d: 'powersave — минимальная частота',
     p_def: 'Дефолтное', p_def_d: 'interactive — стандартное автоуправление',
     p_perf: 'Максимум производительности', p_perf_d: 'performance — максимальная частота',
-    sbar: 'Статус-бар', ic_volume: 'Убрать значок громкости', ic_battery: 'Убрать значок батареи', ic_clock: 'Часы по центру',
+    sbar: 'Статус-бар', ic_volume: 'Значок громкости', ic_battery: 'Значок батареи', ic_clock: 'Часы по центру',
     batt: 'Батарея', chglimit: 'Лимит заряда', chgoff: 'Выкл',
     chg_hint: 'Зарядка остановится на этом уровне и продолжится при падении на 5%.', chg_held: 'Сейчас зарядка на паузе.', chg_stopped: 'Служба лимита не запущена.',
     anim: 'Анимации', animspeed: 'Скорость анимаций', an1: 'По умолчанию', an05: 'Быстро', an0: 'Выкл',
@@ -361,11 +361,15 @@ el('chgrow').onclick = function () {
     o.textContent = chgLabel(v);
     o.onclick = function () {
       el('shade').style.display = 'none';
-      // Применяем настройку charge limit
-      ksu.exec('su -c "sh /data/adb/modules/m308_tweaks/charge.sh set ' + v + '"');
-      // Загружаем статус сразу же, без задержек
-      loadCharge();
-      render();
+      el('chgval').textContent = '⏳';
+      // Откладываем блокирующий вызов, чтобы UI успел обновиться
+      setTimeout(function () {
+        run('charge', 'set ' + v);
+        // Также откладываем загрузку статуса, чтобы не было двойной задержки
+        setTimeout(function () {
+          loadCharge(); render();
+        }, 100);
+      }, 0);
     };
     menu.appendChild(o);
   });

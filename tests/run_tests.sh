@@ -6,6 +6,10 @@ TESTS_DIR="$(cd "$(dirname "$0")" && pwd)"
 TOTAL_PASS=0
 TOTAL_FAIL=0
 
+# Save git status of module/ before tests
+cd /home/mine/Downloads/m308-tweaks-app
+git_status_before=$(git status --porcelain module 2>/dev/null || echo "")
+
 run_test() {
     local test_name="$1"
     local test_script="$2"
@@ -33,6 +37,21 @@ for test_script in "$TESTS_DIR"/test_*.sh; do
         fi
     fi
 done
+
+# Check if module/ changed after tests
+git_status_after=$(git status --porcelain module 2>/dev/null || echo "")
+
+if [ -n "$git_status_after" ] && [ "$git_status_before" != "$git_status_after" ]; then
+    echo ""
+    echo "=== Module/ changed after tests! ==="
+    echo "Before: $git_status_before"
+    echo "After:  $git_status_after"
+    echo "FAIL: module/ directory was modified during tests"
+    TOTAL_FAIL=$((TOTAL_FAIL + 1))
+elif [ -n "$git_status_after" ]; then
+    echo ""
+    echo "=== Module/ unchanged after tests ==="
+fi
 
 echo ""
 echo "=== Test Suite Summary ==="
