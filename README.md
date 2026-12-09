@@ -75,8 +75,8 @@ Music playback in Poweramp, discharging, one 15-minute run per row on one unit. 
 | CPU profile | Poweramp output | Current |
 | --- | --- | --- |
 | Default | 192 kHz | ~135-140 mA |
-| Max battery | 192 kHz | ~125 mA |
 | Default | 48 kHz | ~100-140 mA |
+| Max battery | 192 kHz | ~125 mA |
 | Max battery | 48 kHz | ~100 mA |
 
 Max battery saves about 8 % at 192 kHz. Lowering the output to 48 kHz saves much more (about 25 % together with Max battery), at the price of resampling Hi-Res files.
