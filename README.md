@@ -2,6 +2,8 @@
 
 [Русская версия](README.ru.md)
 
+> **Alpha.** The app is still raw: expect rough edges and changes between versions. Releases are published as pre-releases.
+
 ![Android 9](https://img.shields.io/badge/Android-9-3ddc84) ![Magisk](https://img.shields.io/badge/Magisk-required-00af9c) ![License](https://img.shields.io/badge/license-MIT-blue)
 
 A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750). One screen gives you the tweaks that the stock firmware does not offer: dark system panels, a cleaner status bar, longer battery life, button remapping and Hi-Res output for Poweramp.
@@ -19,7 +21,7 @@ A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750)
 | **Animations** | Default, Fast or Off |
 | **Buttons** | Remap the hardware Up and Down buttons, with separate short and long press actions |
 | **Battery** | Charge limit (Off, 60, 70, 80, 85 or 90 %): pauses charging at the chosen level and resumes 5 % below it. Resumes by itself if the cable is unplugged. MediaTek only |
-| **CPU power profile** | Max battery (lowest frequency, also with the screen off), Default, Max performance. Applies instantly |
+| **CPU power profile** | Max battery (big cores off, little cores at the lowest frequency, also with the screen off), Default, Max performance. Applies instantly |
 | **Quick settings tile** | "CPU profile" tile that cycles the three CPU profiles with one tap |
 | **App** | English and Russian, interface size (+ / -), hold-to-apply button (reboots the device) |
 
@@ -64,7 +66,19 @@ A small background service (`charge.sh`) pauses charging when the battery reache
 - **Module** (`module/`): Magisk module with shell scripts (`power.sh`, `charge.sh`, `keys.sh`, `tweaks.sh`). Status bar and dark theme changes are modified `SystemUI` and framework resources. The needed variants are stored in `chunks/` and assembled on install.
 - **Tile**: a `TileService` in the same app that calls `power.sh`.
 
-CPU profile details: the lowest frequency of this CPU is 156 MHz. With the screen off, the MediaTek PPM policy `LCM_OFF` raises it to 598 MHz, so Max battery switches that policy off.
+CPU profile details: the lowest frequency of this CPU is 156 MHz. Max battery sets the MediaTek PPM user limits (`userlimit_max_cpu_core`, `userlimit_max_cpu_freq`): the big cluster gets 0 cores and both clusters are capped at their lowest clock. These limits survive CPU hotplug, unlike plain `scaling_*` settings, which the system resets. With the screen off the PPM policy `LCM_OFF` raises the minimum to 598 MHz, so Max battery switches that policy off too. A small watcher in `power.sh` re-applies the profile every 15 s for the first 5 minutes and then every 2 minutes.
+
+## Battery measurements (alpha)
+
+Music playback in Poweramp, discharging, one 15-minute run per row on one unit. Treat the numbers as approximate (about +/- 5 mA). Standby draws about 7 mA, so during playback most of the current goes to the audio path, not to the CPU.
+
+| CPU profile | Poweramp output | Current |
+| --- | --- | --- |
+| Default | 192 kHz | ~135-140 mA |
+| Max battery | 192 kHz | ~125 mA |
+| Max battery | 48 kHz | ~100 mA |
+
+Max battery saves about 8 % at 192 kHz. Lowering the output to 48 kHz saves much more (about 25 % together with Max battery), at the price of resampling Hi-Res files.
 
 ## Troubleshooting
 
