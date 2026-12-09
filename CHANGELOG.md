@@ -5,6 +5,7 @@ Module and app versions move together. Dates are 2026.
 ## 0.22 (December)
 - CPU profile Max battery: the big cluster is switched off and both clusters are limited to the lowest clock through PPM user limits, which survive CPU hotplug; the profile is re-applied every 2 minutes while it is active
 - Measured playback current (Poweramp, one unit, approximate): Default 192 kHz ~135-140 mA, Max battery 192 kHz ~125 mA, Max battery 48 kHz ~100 mA
+| Default | 48 kHz | ~100-140 mA |
 - Releases are now published as alpha (pre-release)
 - Tests: PPM limits and watcher, leak check for leftover `power.sh` / `charge.sh` processes; fixed the leak check ending the test run early
 
