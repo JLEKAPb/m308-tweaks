@@ -68,7 +68,7 @@ A small background service (`charge.sh`) pauses charging when the battery reache
 
 CPU profile details: the lowest frequency of this CPU is 156 MHz. Max battery sets the MediaTek PPM user limits (`userlimit_max_cpu_core`, `userlimit_max_cpu_freq`): the big cluster gets 0 cores and both clusters are capped at their lowest clock. These limits survive CPU hotplug, unlike plain `scaling_*` settings, which the system resets. With the screen off the PPM policy `LCM_OFF` raises the minimum to 598 MHz, so Max battery switches that policy off too. A small watcher in `power.sh` re-applies the profile every 15 s for the first 5 minutes and then every 2 minutes.
 
-## Battery measurements (alpha)
+## Battery measurements
 
 Music playback in Poweramp, discharging, one 15-minute run per row on one unit. Treat the numbers as approximate (about +/- 5 mA). Standby draws about 7 mA, so during playback most of the current goes to the audio path, not to the CPU.
 
@@ -76,8 +76,8 @@ Music playback in Poweramp, discharging, one 15-minute run per row on one unit. 
 | --- | --- | --- |
 | Default | 192 kHz | ~135-140 mA |
 | Max battery | 192 kHz | ~125 mA |
+| Default | 48 kHz | ~100-140 mA |
 | Max battery | 48 kHz | ~100 mA |
-| Default | 48 kHz | ~100-140 mA (spikes ~244 mA) |
 
 Max battery saves about 8 % at 192 kHz. Lowering the output to 48 kHz saves much more (about 25 % together with Max battery), at the price of resampling Hi-Res files.
 
