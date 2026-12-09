@@ -7,7 +7,7 @@ TOTAL_PASS=0
 TOTAL_FAIL=0
 
 # Save git status of module/ before tests
-cd /home/mine/Downloads/m308-tweaks-app
+cd "$TESTS_DIR/.."
 git_status_before=$(git status --porcelain module 2>/dev/null || echo "")
 
 run_test() {
@@ -41,16 +41,25 @@ done
 # Check if module/ changed after tests
 git_status_after=$(git status --porcelain module 2>/dev/null || echo "")
 
-if [ -n "$git_status_after" ] && [ "$git_status_before" != "$git_status_after" ]; then
+if [ "$git_status_before" = "$git_status_after" ]; then
+    echo ""
+    echo "=== Module/ unchanged after tests ==="
+elif [ -n "$git_status_after" ]; then
     echo ""
     echo "=== Module/ changed after tests! ==="
     echo "Before: $git_status_before"
     echo "After:  $git_status_after"
     echo "FAIL: module/ directory was modified during tests"
     TOTAL_FAIL=$((TOTAL_FAIL + 1))
-elif [ -n "$git_status_after" ]; then
+fi
+
+# Leak check: no power.sh or charge.sh processes should remain
+leftover=$(pgrep -af 'power.sh|charge.sh' | grep -vE 'test_|grep|pgrep' || true)
+if [ -n "$leftover" ]; then
     echo ""
-    echo "=== Module/ unchanged after tests ==="
+    echo "=== WARNING: Leftover processes found! ==="
+    echo "$leftover"
+    TOTAL_FAIL=$((TOTAL_FAIL + 1))
 fi
 
 echo ""
