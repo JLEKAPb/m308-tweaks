@@ -12,6 +12,20 @@ PASS=0
 FAIL=0
 TEST_DIR=$(mktemp -d)
 
+# Cleanup: stop any running power.sh watchers and remove temp dir
+cleanup() {
+    # Stop any running watchloop using PID file
+    if [ -n "${M308_DATA:-}" ] && [ -f "${M308_DATA}/power.pid" ]; then
+        pid=$(cat "${M308_DATA}/power.pid" 2>/dev/null) || true
+        if [ -n "$pid" ]; then
+            kill -9 "$pid" 2>/dev/null || true
+        fi
+    fi
+    # Remove temp dir (ignore errors if already gone)
+    rm -rf "$TEST_DIR" 2>/dev/null || true
+}
+trap cleanup EXIT
+
 pass() { PASS=$((PASS+1)); echo "PASS: $1"; }
 fail() { FAIL=$((FAIL+1)); echo "FAIL: $1"; }
 
@@ -48,8 +62,18 @@ setup_power_env() {
     export M308_DATA="$stub_dir"
     export M308_CPU="$stub_dir/cpu"
     export M308_PPM="$stub_dir/ppm_policy"
+    export M308_PPMDIR="${stub_dir}/ppm_policy_dir"
     export M308_TICK="${M308_TICK:-15}"
     export M308_ROUNDS="${M308_ROUNDS:-20}"
+}
+
+# Helper: create PPM userlimit stubs
+create_ppm_stubs() {
+    local stub_dir="$1"
+    mkdir -p "$stub_dir/ppm_policy_dir"
+    # Create userlimit files (empty initially, power.sh will write to them)
+    echo "" > "$stub_dir/ppm_policy_dir/userlimit_max_cpu_core"
+    echo "" > "$stub_dir/ppm_policy_dir/userlimit_max_cpu_freq"
 }
 
 # Test 1: Default status
@@ -145,6 +169,182 @@ if echo "$result" | grep -q "battery"; then
     pass "Status shows current profile"
 else
     fail "Status doesn't show profile (got: $result)"
+fi
+
+# === NEW: PPM user limit tests ===
+
+# Test 11: Set battery - userlimit_max_cpu_core gets "1 0" and freq gets "0 156000" and "1 871000"
+echo "--- Test: Set battery PPM user limits ---"
+stub_dir="$TEST_DIR/stub1_ppm"
+mkdir -p "$stub_dir/ppm_policy_dir"
+# Create cpu0..3 with min 156000 / max 1001000, plus cpu5 with min 871000 / max 1508000
+for cpu in 0 1 2 3; do
+    mkdir -p "$stub_dir/cpu/cpu$cpu/cpufreq"
+    echo "1001000" > "$stub_dir/cpu/cpu$cpu/cpufreq/cpuinfo_max_freq"
+    echo "156000" > "$stub_dir/cpu/cpu$cpu/cpufreq/cpuinfo_min_freq"
+    echo "interactive" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_governor"
+    echo "1001000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_max_freq"
+    echo "156000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_min_freq"
+    echo "500000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_cur_freq"
+done
+mkdir -p "$stub_dir/cpu/cpu5/cpufreq"
+echo "1508000" > "$stub_dir/cpu/cpu5/cpufreq/cpuinfo_max_freq"
+echo "871000" > "$stub_dir/cpu/cpu5/cpufreq/cpuinfo_min_freq"
+echo "interactive" > "$stub_dir/cpu/cpu5/cpufreq/scaling_governor"
+echo "1508000" > "$stub_dir/cpu/cpu5/cpufreq/scaling_max_freq"
+echo "871000" > "$stub_dir/cpu/cpu5/cpufreq/scaling_min_freq"
+echo "1000000" > "$stub_dir/cpu/cpu5/cpufreq/scaling_cur_freq"
+
+echo "[0] PPM_POLICY_LCM_OFF enabled" > "$stub_dir/ppm_policy"
+echo "default" > "$stub_dir/power.conf"
+
+# Create userlimit files
+echo "" > "$stub_dir/ppm_policy_dir/userlimit_max_cpu_core"
+echo "" > "$stub_dir/ppm_policy_dir/userlimit_max_cpu_freq"
+
+# Override env vars for this test
+export M308_DATA="$stub_dir"
+export M308_CPU="$stub_dir/cpu"
+export M308_PPM="$stub_dir/ppm_policy"
+export M308_PPMDIR="$stub_dir/ppm_policy_dir"
+export M308_TICK="${M308_TICK:-15}"
+export M308_ROUNDS="${M308_ROUNDS:-1}"
+
+result=$(bash "$module_dir/power.sh" set battery)
+if [ "$result" = "ok" ]; then
+    pass "Set battery returns ok with PPM stubs"
+else
+    fail "Set battery returns ok (got: $result)"
+fi
+
+# Check userlimit_max_cpu_core last line is "1 0"
+core_val=$(cat "$stub_dir/ppm_policy_dir/userlimit_max_cpu_core" 2>/dev/null || echo "")
+core_last=$(echo "$core_val" | tail -1 || echo "")
+if [ "$core_last" = "1 0" ]; then
+    pass "userlimit_max_cpu_core last line is '1 0'"
+else
+    fail "userlimit_max_cpu_core last line should be '1 0' (got: $core_last)"
+fi
+
+# Check userlimit_max_cpu_freq received "1 871000"
+freq_val=$(cat "$stub_dir/ppm_policy_dir/userlimit_max_cpu_freq" 2>/dev/null || echo "")
+if echo "$freq_val" | grep -q "1 871000"; then
+    pass "userlimit_max_cpu_freq received '1 871000'"
+else
+    fail "userlimit_max_cpu_freq missing '1 871000' (got: $freq_val)"
+fi
+
+# Test 12: Set default after battery - userlimit_max_cpu_core has "1 -1", freq received "0 -1" and "1 -1", scaling_max_freq back to 1001000
+echo "--- Test: Set default after battery PPM limits ---"
+result=$(bash "$module_dir/power.sh" set default)
+if [ "$result" = "ok" ]; then
+    pass "Set default returns ok after battery"
+else
+    fail "Set default returns ok (got: $result)"
+fi
+
+core_val=$(cat "$stub_dir/ppm_policy_dir/userlimit_max_cpu_core" 2>/dev/null || echo "")
+core_last=$(echo "$core_val" | tail -1 || echo "")
+if [ "$core_last" = "1 -1" ]; then
+    pass "userlimit_max_cpu_core last line is '1 -1' after default"
+else
+    fail "userlimit_max_cpu_core last line should be '1 -1' (got: $core_last)"
+fi
+
+freq_val=$(cat "$stub_dir/ppm_policy_dir/userlimit_max_cpu_freq" 2>/dev/null || echo "")
+if echo "$freq_val" | grep -q "1 -1"; then
+    pass "userlimit_max_cpu_freq received '1 -1' after default"
+else
+    fail "userlimit_max_cpu_freq missing '1 -1' values (got: $freq_val)"
+fi
+
+maxf=$(cat "$stub_dir/cpu/cpu0/cpufreq/scaling_max_freq" 2>/dev/null)
+if [ "$maxf" = "1001000" ]; then
+    pass "scaling_max_freq restored to 1001000 after default"
+else
+    fail "scaling_max_freq should be 1001000 (got: $maxf)"
+fi
+
+# Test 13: Set performance - same reset as default
+echo "--- Test: Set performance PPM limits reset ---"
+result=$(bash "$module_dir/power.sh" set performance)
+if [ "$result" = "ok" ]; then
+    pass "Set performance returns ok"
+else
+    fail "Set performance returns ok (got: $result)"
+fi
+
+core_val=$(cat "$stub_dir/ppm_policy_dir/userlimit_max_cpu_core" 2>/dev/null || echo "")
+core_last=$(echo "$core_val" | tail -1 || echo "")
+if [ "$core_last" = "1 -1" ]; then
+    pass "userlimit_max_cpu_core last line is '1 -1' after performance"
+else
+    fail "userlimit_max_cpu_core should be '1 -1' (got: $core_last)"
+fi
+
+# Test 14: Non-existing M308_PPMDIR - set battery still prints ok and exits 0
+echo "--- Test: Non-existing M308_PPMDIR set battery ---"
+export M308_PPMDIR="/nonexistent/ppm/policy/dir"
+result=$(bash "$module_dir/power.sh" set battery)
+if [ "$result" = "ok" ]; then
+    pass "Set battery ok with non-existing M308_PPMDIR"
+else
+    fail "Set battery ok (got: $result)"
+fi
+
+# Test 15: Watcher with M308_WATCH=1 M308_ROUNDS=2 M308_TICK=1 - returns in under 1s and prints ok, no watcher process after ~4s and power.pid gone/dead
+echo "--- Test: Watcher with M308_WATCH=1 ---"
+stub_dir="$TEST_DIR/stub1_watch"
+mkdir -p "$stub_dir/ppm_policy_dir"
+for cpu in 0 1 2 3; do
+    mkdir -p "$stub_dir/cpu/cpu$cpu/cpufreq"
+    echo "1001000" > "$stub_dir/cpu/cpu$cpu/cpufreq/cpuinfo_max_freq"
+    echo "156000" > "$stub_dir/cpu/cpu$cpu/cpufreq/cpuinfo_min_freq"
+    echo "interactive" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_governor"
+    echo "1001000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_max_freq"
+    echo "156000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_min_freq"
+    echo "500000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_cur_freq"
+done
+echo "[0] PPM_POLICY_LCM_OFF enabled" > "$stub_dir/ppm_policy"
+echo "default" > "$stub_dir/power.conf"
+
+export M308_DATA="$stub_dir"
+export M308_CPU="$stub_dir/cpu"
+export M308_PPM="$stub_dir/ppm_policy"
+export M308_PPMDIR="$stub_dir/ppm_policy_dir"
+export M308_TICK=1
+export M308_ROUNDS=2
+export M308_WATCH=1
+
+START=$(date +%s%N)
+result=$(bash "$module_dir/power.sh" set battery | cat)
+END=$(date +%s%N)
+ELAPSED=$(( (END - START) / 1000000 ))
+
+if [ "$ELAPSED" -lt 1000 ] && [ "$result" = "ok" ]; then
+    pass "set battery | cat returns in ${ELAPSED}ms (< 1000ms) with M308_WATCH=1"
+else
+    fail "set battery | cat takes ${ELAPSED}ms or returns bad (got: $result)"
+fi
+
+sleep 4
+
+# Check no watcher process for temp dir remains
+if pgrep -f "$stub_dir" >/dev/null 2>&1; then
+    fail "Watcher process still running for $stub_dir"
+else
+    pass "No watcher process for temp dir after ~4s"
+fi
+
+if [ -f "$stub_dir/power.pid" ]; then
+    pid=$(cat "$stub_dir/power.pid" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+        fail "power.pid process $pid is still alive"
+    else
+        pass "power.pid points to dead process or is stale"
+    fi
+else
+    pass "power.pid file is gone"
 fi
 
 # Cleanup
