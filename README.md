@@ -2,7 +2,7 @@
 
 [Русская версия](README.ru.md)
 
-> **Alpha.** The app is still raw: expect rough edges and changes between versions. Releases are published as pre-releases.
+> **Alpha.** The app is still raw: expect rough edges and changes between versions. Releases are published as alpha builds.
 
 ![Android 9](https://img.shields.io/badge/Android-9-3ddc84) ![Magisk](https://img.shields.io/badge/Magisk-required-00af9c) ![License](https://img.shields.io/badge/license-MIT-blue)
 
