@@ -19,7 +19,7 @@ cleanup() {
         pid=$(cat "${M308_DATA}/charge.pid" 2>/dev/null) || true
         if [ -n "$pid" ]; then
             # Try graceful stop
-            M308_DATA_backup="$M308_DATA"
+            M308_Data_backup="$M308_DATA"
             M308_CMD_backup="$M308_CMD"
             M308_PS_backup="$M308_PS"
             M308_WL_backup="$M308_WL"
@@ -32,6 +32,8 @@ cleanup() {
             kill -9 "$pid" 2>/dev/null || true
         fi
     fi
+    # Kill any remaining charge.sh loop processes
+    pgrep -f 'charge.sh loop' 2>/dev/null | xargs -r kill -9 2>/dev/null || true
     # Safety net: kill any leftover processes mentioning this test temp dir
     pkill -f "$TEST_DIR" 2>/dev/null || true
     # Remove temp dir (ignore errors if already gone)
@@ -257,6 +259,50 @@ if [ "$ELAPSED" -lt 3000 ]; then
 else
     fail "Pipe execution took ${ELAPSED}ms (should be < 3000ms)"
 fi
+
+# Test 15: Stale PID with unrelated process - daemon still starts with M308_WATCH=1
+echo "--- Test: Stale PID with unrelated process ---"
+stub_dir="$TEST_DIR/stub1_stale"
+create_charge_stubs "$stub_dir"
+
+# Override env vars for this test
+export M308_DATA="$stub_dir"
+export M308_CMD="$stub_dir/current_cmd"
+export M308_PS="$stub_dir"
+export M308_WL="$stub_dir/wake"
+export M308_TICK=10
+export M308_HYST=5
+export M308_IDLE=0
+
+# Start a sleep process that will get a PID reused after reboot scenario
+sleep 60 &
+SLEEP_PID=$!
+# Place the sleep PID into the charge.pid file (simulating stale PID from previous boot)
+echo "$SLEEP_PID" > "$stub_dir/charge.pid"
+
+# Now start should proceed even with stale PID in the file
+bash "$module_dir/charge.sh" set 70 >/dev/null
+
+# Check if a real daemon was started (one with "charge.sh" in its cmdline)
+DAEMON_FOUND=0
+for p in $(ls /proc/ 2>/dev/null); do
+    [ "$p" = "self" ] || [ "$p" = "curproc" ] && continue
+    if [ -f "/proc/$p/cmdline" ] && tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'charge.sh'; then
+        if [ "$p" != "$SLEEP_PID" ] && [ "$p" != "$$" ]; then
+            DAEMON_FOUND=1
+            break
+        fi
+    fi
+done
+
+if [ "$DAEMON_FOUND" -eq 1 ]; then
+    pass "Real daemon started despite stale PID in charge.pid"
+else
+    fail "No real daemon started despite stale PID in charge.pid"
+fi
+
+# Cleanup: kill the sleep process
+kill "$SLEEP_PID" 2>/dev/null || true
 
 echo ""
 echo "=== charge.sh test results: $PASS passed, $FAIL failed ==="

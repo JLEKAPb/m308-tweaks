@@ -109,7 +109,11 @@ watchloop() {
     rm -f "$WATCHPID"
 }
 
-watching() { [ -f "$WATCHPID" ] && kill -0 "$(cat "$WATCHPID")" 2>/dev/null; }
+watching() {
+    [ -f "$WATCHPID" ] || return 1
+    pid=$(cat "$WATCHPID" 2>/dev/null || true)
+    [ -n "$pid" ] && [ -d "/proc/$pid" ] && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'power.sh' && kill -0 "$pid" 2>/dev/null
+}
 
 # detached start (same pattern as charge.sh): the caller, e.g. su -c from the app, gets its answer at once
 start() {
