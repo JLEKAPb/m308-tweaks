@@ -2,7 +2,7 @@
 
 [English version](README.md)
 
-> **Альфа.** Приложение пока сырое: возможны шероховатости и изменения между версиями. Релизы публикуются как pre-release.
+> **Альфа.** Приложение пока сырое: возможны шероховатости и изменения между версиями. Релизы публикуются как альфа-сборки.
 
 ![Android 9](https://img.shields.io/badge/Android-9-3ddc84) ![Magisk](https://img.shields.io/badge/Magisk-нужен-00af9c) ![License](https://img.shields.io/badge/license-MIT-blue)
 
