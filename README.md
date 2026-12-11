@@ -70,16 +70,22 @@ CPU profile details: the lowest frequency of this CPU is 156 MHz. Max battery se
 
 ## Battery measurements
 
-Music playback in Poweramp, discharging, one 15-minute run per row on one unit. Treat the numbers as approximate (about +/- 5 mA). Standby draws about 7 mA, so during playback most of the current goes to the audio path, not to the CPU.
+How long does the player play music on one charge? We measured the battery current while playing music in Poweramp on battery power, then divided the 1400 mAh battery capacity by that current.
 
-| CPU profile | Poweramp output | Current |
-| --- | --- | --- |
-| Default | 192 kHz | ~135-140 mA |
-| Default | 48 kHz | ~100-140 mA |
-| Max battery | 192 kHz | ~125 mA |
-| Max battery | 48 kHz | ~100 mA |
+| CPU profile | Poweramp output | Current | Playback time (approx.) |
+| --- | --- | --- | --- |
+| Default | 192 kHz | ~135-140 mA | ~10 h |
+| Default | 48 kHz | ~100-140 mA | ~10-14 h |
+| Max battery | 192 kHz | ~125 mA | ~11 h |
+| Max battery | 48 kHz | ~100 mA | ~14 h |
 
-Max battery saves about 8 % at 192 kHz. Lowering the output to 48 kHz saves much more (about 25 % together with Max battery), at the price of resampling Hi-Res files.
+These are rough numbers from one player, 15 minutes per row (about +/- 5 mA). Real playback time depends on volume, headphones, screen use and other apps.
+
+What this means:
+
+- **Max battery** gives a small gain: about 8 % longer playback at 192 kHz.
+- **48 kHz output** in Poweramp helps much more: about 25 % longer than Default at 192 kHz. The price is that Hi-Res files are resampled down to 48 kHz.
+- Most of the current goes to the audio chip, not to the CPU, so the CPU profile alone cannot change much.
 
 ## Troubleshooting
 
