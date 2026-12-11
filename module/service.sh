@@ -1,4 +1,6 @@
 #!/system/bin/sh
-sh "${0%/*}/keys.sh" start
-sh "${0%/*}/power.sh" start
-sh "${0%/*}/charge.sh" start
+D=${0%/*}
+rm -f /data/adb/m308_tweaks/power.pid /data/adb/m308_tweaks/charge.pid
+sh "$D/keys.sh" start
+sh "$D/power.sh" start
+sh "$D/charge.sh" start
