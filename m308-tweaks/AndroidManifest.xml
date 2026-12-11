@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.m308.tweaks">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="28"/>
-    <application android:allowBackup="false" android:icon="@drawable/ic_launcher" android:label="Tweaks">
+    <application android:allowBackup="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="Tweaks">
         <activity android:name="local.m308.tweaks.MainActivity" android:exported="true" android:label="Tweaks" android:theme="@android:style/Theme.Material.NoActionBar" android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|screenLayout|uiMode|density" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
