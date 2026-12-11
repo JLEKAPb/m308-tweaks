@@ -21,6 +21,8 @@ cleanup() {
             kill -9 "$pid" 2>/dev/null || true
         fi
     fi
+    # Also kill any remaining power.sh watcher processes
+    pgrep -f 'power.sh watchloop' 2>/dev/null | xargs -r kill -9 2>/dev/null || true
     # Remove temp dir (ignore errors if already gone)
     rm -rf "$TEST_DIR" 2>/dev/null || true
 }
@@ -346,6 +348,63 @@ if [ -f "$stub_dir/power.pid" ]; then
 else
     pass "power.pid file is gone"
 fi
+
+# Test 16: Stale PID with unrelated process - watcher still starts with M308_WATCH=1
+echo "--- Test: Stale PID with unrelated process ---"
+stub_dir="$TEST_DIR/stub1_stale"
+mkdir -p "$stub_dir/ppm_policy_dir"
+for cpu in 0 1 2 3; do
+    mkdir -p "$stub_dir/cpu/cpu$cpu/cpufreq"
+    echo "1001000" > "$stub_dir/cpu/cpu$cpu/cpufreq/cpuinfo_max_freq"
+    echo "156000" > "$stub_dir/cpu/cpu$cpu/cpufreq/cpuinfo_min_freq"
+    echo "interactive" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_governor"
+    echo "1001000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_max_freq"
+    echo "156000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_min_freq"
+    echo "500000" > "$stub_dir/cpu/cpu$cpu/cpufreq/scaling_cur_freq"
+done
+echo "[0] PPM_POLICY_LCM_OFF enabled" > "$stub_dir/ppm_policy"
+echo "default" > "$stub_dir/power.conf"
+
+export M308_DATA="$stub_dir"
+export M308_CPU="$stub_dir/cpu"
+export M308_PPM="$stub_dir/ppm_policy"
+export M308_PPMDIR="$stub_dir/ppm_policy_dir"
+export M308_TICK=1
+export M308_ROUNDS=2
+export M308_WATCH=1
+
+# Start a sleep process that will get a PID reused after reboot scenario
+sleep 60 &
+SLEEP_PID=$!
+# Place the sleep PID into the power.pid file (simulating stale PID from previous boot)
+mkdir -p "$stub_dir"
+echo "$SLEEP_PID" > "$stub_dir/power.pid"
+
+# Now start should detect the stale PID does NOT have "power.sh" in cmdline,
+# and should start a real watcher anyway (because M308_WATCH=1)
+bash "$module_dir/power.sh" set battery >/dev/null
+
+# Check if a real watcher was started (one with "power.sh" in cmdline)
+WATCHER_FOUND=0
+# Look through /proc for a power.sh process (excluding the sleep we started)
+for p in $(ls /proc/ 2>/dev/null); do
+    [ "$p" = "self" ] || [ "$p" = "curproc" ] && continue
+    if [ -f "/proc/$p/cmdline" ] && tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'power.sh'; then
+        if [ "$p" != "$SLEEP_PID" ]; then
+            WATCHER_FOUND=1
+            break
+        fi
+    fi
+done
+
+if [ "$WATCHER_FOUND" -eq 1 ]; then
+    pass "Real watcher started despite stale PID in power.pid"
+else
+    fail "No real watcher started despite M308_WATCH=1 and stale PID"
+fi
+
+# Cleanup: kill the sleep process
+kill "$SLEEP_PID" 2>/dev/null || true
 
 # Cleanup
 rm -rf "$TEST_DIR"

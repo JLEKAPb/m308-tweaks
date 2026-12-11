@@ -53,7 +53,11 @@ loop() {
     done
 }
 
-running() { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; }
+running() {
+    [ -f "$PIDF" ] || return 1
+    pid=$(cat "$PIDF" 2>/dev/null || true)
+    [ -n "$pid" ] && [ -d "/proc/$pid" ] && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'charge.sh' && kill -0 "$pid" 2>/dev/null
+}
 stop() {
     if running; then
         kill "$(cat "$PIDF")" 2>/dev/null

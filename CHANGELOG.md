@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.23 (December)
+- Fix: service.sh started nothing at boot (an argument was inside the quotes), so the CPU profile, the charge limit and the button service did not start after a reboot; stale pid files are now also ignored
+
 ## 0.22 (December)
 - CPU profile Max battery: the big cluster is switched off and both clusters are limited to the lowest clock through PPM user limits, which survive CPU hotplug; the profile is re-applied every 2 minutes while it is active
 - Measured playback current (Poweramp, one unit, approximate): Default 192 kHz ~135-140 mA, Max battery 192 kHz ~125 mA, Max battery 48 kHz ~100 mA

@@ -25,6 +25,18 @@ for shfile in "$MODULE_DIR"/charge.sh "$MODULE_DIR"/power.sh "$MODULE_DIR"/tweak
 done
 echo ""
 
+# Check for invalid quoted script execution with arguments inside quotes: sh "[^"]*\.sh [a-z]
+echo "Checking for quoted script arguments in module/*.sh..."
+for shfile in "$MODULE_DIR"/*.sh; do
+    if [ -f "$shfile" ]; then
+        if grep -qE 'sh "[^"]*\.sh [a-z]' "$shfile"; then
+            echo "  FAIL: $(basename "$shfile") contains quoted script path with argument inside quotes"
+            ERRORS=$((ERRORS + 1))
+        fi
+    fi
+done
+echo ""
+
 # --- JavaScript check from index.html (node if installed, else warning) ---
 echo "Checking Webroot JavaScript..."
 INDEX_HTML="$MODULE_DIR/webroot/index.html"
