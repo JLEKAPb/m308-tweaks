@@ -156,9 +156,10 @@ var TEXT = {
     chg_held: 'Charging is paused now.', chg_stopped: 'Limit service is not running.',
     anim: 'Animations', animspeed: 'Animation speed', an1: 'Default', an05: 'Fast', an0: 'Off',
     pow_applied: 'Applied immediately and saved for boot.', pow_live: 'Current CPU: ',
-    su_title: 'Setup', su_text: 'The app needs its Magisk module (included in this app). Root access is required: open Magisk, go to the Superuser tab, tap + (or toggle on) and add Tweaks.',
+    su_title: 'Setup', su_text: 'Root access is required: open Magisk, go to the Superuser tab, tap + and add Tweaks.',
     install: 'Install module', update: 'Update module', retry: 'Retry',
     su_none: 'Module is not installed.', su_old: 'Module version differs from the app.', su_noroot: 'No root access. Allow it in Magisk and retry.',
+    su_denied: 'Root access was denied.', su_denied_steps: 'Open Magisk, go to the Superuser tab, tap + and add Tweaks. Then come back here and tap the button below.',
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', statusbar: 'Статус-бар', volume: 'Панель громкости', shade: 'Шторка и уведомления', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     settings: 'Приложение «Настройки»', sound: 'Звук', saved: 'Сохранено. Нужна перезагрузка.',
@@ -175,10 +176,11 @@ var TEXT = {
     chg_held: 'Сейчас зарядка на паузе.', chg_stopped: 'Служба лимита не запущена.',
     anim: 'Анимации', animspeed: 'Скорость анимаций', an1: 'По умолчанию', an05: 'Быстро', an0: 'Выкл',
     pow_applied: 'Применено сразу и сохранено после перезагрузки.', pow_live: 'Сейчас CPU: ',
-    su_title: 'Установка', su_text: 'Приложению нужен его модуль Magisk (он внутри приложения). Нужен root-доступ.',
+    su_title: 'Установка', su_text: 'Нужен root-доступ: откройте Magisk, перейдите на вкладку Superuser, нажмите + и добавьте Tweaks.',
     install: 'Установить модуль', update: 'Обновить модуль', retry: 'Повторить',
     su_none: 'Модуль не установлен.', su_old: 'Версия модуля отличается от приложения.', su_noroot: 'Нет root-доступа. Разрешите его в Magisk и повторите.',
-    su_pending: 'Установлено. Перезагрузите, чтобы завершить.', su_busy: 'Установка…', su_fail: 'Не удалось установить. Подробности ниже.' }
+    su_denied: 'Нет доступа root.', su_denied_steps: 'Откройте Magisk, перейдите на вкладку Superuser, нажмите + и добавьте Tweaks. Затем вернитесь сюда и нажмите кнопку ниже.',
+    su_pending: 'Установлено. Перезагрузите, чтобы заверчить.', su_busy: 'Установка…', su_fail: 'Не удалось установить. Подробности ниже.' }
 };
 var ACTIONS = ['108', '103', '100', '116', '0'];
 var TIMES = ['300', '400', '500', '600', '800', '1000', '1500'];
@@ -186,7 +188,7 @@ var DEFAULT = ['108', '103', '100', '0', '600'];
 var HOLD_MS = 900;
 var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
-var APP_MOD = '0.23';
+var APP_MOD = '0.24';
 var chg = { limit: 'off', state: '' };
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
@@ -432,6 +434,11 @@ el('inst').onclick = function () {
       'magisk --install-module /data/local/tmp/m308-tweaks.zip; echo exit=$?; rm -f /data/local/tmp/m308-tweaks.zip';
     var out = String(ksu.exec(cmd)).trim();
     setup.log = out.split('\n').slice(-14).join('\n');
+    // Check for root-denied errors and show clear hint
+    var lowerOut = out.toLowerCase();
+    if (lowerOut.includes('permission denied') || lowerOut.includes('su: not found')) {
+      setup.msg = 'su_denied';
+    }
     var s = modState();
     if (s === 'pending') { setup.state = 'pending'; setup.msg = ''; } else { setup.msg = 'su_fail'; }
     render();
