@@ -122,6 +122,11 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
     </div>
   </div>
   <div class="hint" id="powmsg" style="display:none"></div>
+
+  <h2 data-t="modem"></h2>
+  <div class="card">
+    <div class="row" data-g="modem"><div data-t="modem_desc"></div><div class="sw na"></div></div>
+  </div>
 </div>
 
 <div class="page" id="tail">
@@ -155,6 +160,7 @@ var TEXT = {
     chg_held: 'Charging is paused now.', chg_stopped: 'Limit service is not running.',
     anim: 'Animations', animspeed: 'Animation speed', an1: 'Default', an05: 'Fast', an0: 'Off',
     pow_applied: 'Applied immediately and saved for boot.', pow_live: 'Current CPU: ',
+    modem: 'Modem', modem_desc: 'Disable cell radio (keep Wi-Fi)',
     su_title: 'Setup', su_text: 'Root access is required: open Magisk, go to the Superuser tab, tap + and add Tweaks.',
     install: 'Install module', update: 'Update module', retry: 'Retry',
     su_none: 'Module is not installed.', su_old: 'Module version differs from the app.', su_noroot: 'No root access. Allow it in Magisk and retry.',
@@ -175,6 +181,7 @@ var TEXT = {
     chg_held: 'Сейчас зарядка на паузе.', chg_stopped: 'Служба лимита не запущена.',
     anim: 'Анимации', animspeed: 'Скорость анимаций', an1: 'По умолчанию', an05: 'Быстро', an0: 'Выкл',
     pow_applied: 'Применено сразу и сохранено после перезагрузки.', pow_live: 'Сейчас CPU: ',
+    modem: 'Модем', modem_desc: 'Отключить сотовый (Wi-Fi остаётся)',
     su_title: 'Установка', su_text: 'Нужен root-доступ: откройте Magisk, перейдите на вкладку Superuser, нажмите + и добавьте Tweaks.',
     install: 'Установить модуль', update: 'Обновить модуль', retry: 'Повторить',
     su_none: 'Модуль не установлен.', su_old: 'Версия модуля отличается от приложения.', su_noroot: 'Нет root-доступа. Разрешите его в Magisk и повторите.',
@@ -187,7 +194,7 @@ var DEFAULT = ['108', '103', '100', '0', '600'];
 var HOLD_MS = 900;
 var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
-var APP_MOD = '0.25';
+var APP_MOD = '0.26';
 var chg = { limit: 'off', state: '' };
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
@@ -290,6 +297,7 @@ function loadSystem() {
   if (!sys.hires) sysmsg = 'nostate';
   else if (sys.api !== '7' || sys.pending !== '0') { sys = {}; sysmsg = 'pending'; }
   else if (sysmsg === 'pending' || sysmsg === 'nostate') sysmsg = '';
+  loadModem();
 }
 function loadPower() {
   var r = run('power', 'status').split(/\s+/);
@@ -298,6 +306,11 @@ function loadPower() {
   pow.live = r[1];
   pow.freq = Number(r[2]) || 0;
   pow.err = false;
+}
+function loadModem() {
+  var r = run('modem', 'status').split(/\s+/);
+  if (r.length < 1) { sys.modem = '0'; return; }
+  sys.modem = r[0] === 'on' ? '0' : (r[0] === 'off' ? '1' : '');
 }
 function saveKeys(next) {
   if (run('keys', 'set ' + next.join(' ')) === 'ok') loadKeys(); else keymsg = 'failed';
@@ -315,7 +328,7 @@ function savePower(mode) {
 function showAll() {
   each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
   stopHold();
-  loadSystem(); loadAnim(); loadCharge(); loadKeys();
+  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadModem();
   pow.applied = false; loadPower();
   render();
   window.scrollTo(0, 0);
@@ -341,6 +354,15 @@ each('[data-g]', function (row) {
 each('[data-m]', function (row) {
   row.onclick = function () {
     savePower(row.getAttribute('data-m'));
+  };
+});
+each('[data-g="modem"]', function (row) {
+  row.onclick = function () {
+    var v = sys.modem;
+    if (v !== '0' && v !== '1') return;
+    var ok = run('modem', 'set ' + (v === '1' ? 'on' : 'off')) === 'ok';
+    sysmsg = ok ? 'saved' : 'failed';
+    loadSystem(); loadModem(); render();
   };
 });
 each('[data-k]', function (row) {
