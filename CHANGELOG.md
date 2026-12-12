@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.26 (December)
+- Panel: new Modem switch that turns the cell radio off (Wi-Fi and Bluetooth keep working)
+
 ## 0.25 (December)
 - Panel: the charge status and the current CPU state are shown in parentheses next to their section titles
 
