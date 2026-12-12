@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.24 (December)
+- Setup screen: clear instructions when root access is denied (add Tweaks in Magisk -> Superuser)
+
 ## 0.23 (December)
 - Fix: service.sh started nothing at boot (an argument was inside the quotes), so the CPU profile, the charge limit and the button service did not start after a reboot; stale pid files are now also ignored
 
