@@ -4,3 +4,4 @@ rm -f /data/adb/m308_tweaks/power.pid /data/adb/m308_tweaks/charge.pid
 sh "$D/keys.sh" start
 sh "$D/power.sh" start
 sh "$D/charge.sh" start
+sh "$D/modem.sh" start
