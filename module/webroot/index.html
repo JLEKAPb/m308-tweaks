@@ -53,7 +53,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 .opt.on:after{content:"\2713";float:right}
 
 
-#chgmsg,#powmsg{text-align:center;justify-content:center;width:100%}
+#powmsg{text-align:center;justify-content:center;width:100%}
 </style>
 </head>
 <body>
@@ -103,11 +103,10 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 <div class="page" id="power">
   <h2 data-t="batt"></h2>
   <div class="card">
-    <div class="row" id="chgrow"><div data-t="chglimit"></div><div class="val" id="chgval"></div></div>
+    <div class="row" id="chgrow"><div><span data-t="chglimit"></span><span id="chglive" style="font-size:13px;color:#888"></span></div><div class="val" id="chgval"></div></div>
   </div>
-  <div class="hint" id="chgmsg"></div>
 
-  <h2 data-t="cpupreset"></h2>
+  <h2><span data-t="cpupreset"></span><span id="cpulive" style="font-size:13px;color:#888;text-transform:none;font-weight:normal"></span></h2>
   <div class="card">
     <div class="row" data-m="battery">
       <div><div data-t="p_bat"></div><div class="sub" data-t="p_bat_d"></div></div>
@@ -122,7 +121,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
       <div class="radio"></div>
     </div>
   </div>
-  <div class="hint" id="powmsg"></div>
+  <div class="hint" id="powmsg" style="display:none"></div>
 </div>
 
 <div class="page" id="tail">
@@ -188,7 +187,7 @@ var DEFAULT = ['108', '103', '100', '0', '600'];
 var HOLD_MS = 900;
 var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
-var APP_MOD = '0.24';
+var APP_MOD = '0.25';
 var chg = { limit: 'off', state: '' };
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
@@ -244,7 +243,8 @@ function render() {
   });
   el('animval').textContent = animLabel();
   el('chgval').textContent = chgLabel(chg.limit);
-  el('chgmsg').textContent = chg.limit === 'off' ? '' : chg.state === 'stopped' ? t('chg_stopped') : chg.state === 'held' ? t('chg_held') : '';
+  var cst = chg.limit === 'off' ? '' : chg.state === 'stopped' ? t('chg_stopped') : chg.state === 'held' ? t('chg_held') : '';
+  el('chglive').textContent = cst ? ' (' + cst + ')' : '';
   el('keymsg').textContent = keymsg ? t(keymsg) : '';
   el('keymsg').className = keymsg === 'running' ? 'hint' : 'hint err';
   el('sysmsg').textContent = t(sysmsg);
@@ -252,14 +252,18 @@ function render() {
   if (pow.err) {
     el('powmsg').textContent = t(pow.err);
     el('powmsg').className = 'hint err';
-  } else if (pow.live) {
-    var mhz = pow.freq ? Math.round(pow.freq / 1000) + ' MHz' : '';
-    var info = t('pow_live') + pow.live + (mhz ? ' (' + mhz + ')' : '');
-    el('powmsg').textContent = pow.applied ? t('pow_applied') + ' ' + info : info;
-    el('powmsg').className = 'hint';
+    el('powmsg').style.display = '';
+    el('cpulive').textContent = '';
   } else {
     el('powmsg').textContent = '';
-    el('powmsg').className = 'hint';
+    el('powmsg').style.display = 'none';
+    if (pow.live) {
+      var mhz = pow.freq ? Math.round(pow.freq / 1000) + ' MHz' : '';
+      var cpuInfo = pow.live + (mhz ? ', ' + mhz : '');
+      el('cpulive').textContent = ' (' + cpuInfo + ')';
+    } else {
+      el('cpulive').textContent = '';
+    }
   }
   var st = setup.state;
   el('inst').textContent = t(st === 'noroot' ? 'retry' : st === 'none' ? 'install' : 'update');

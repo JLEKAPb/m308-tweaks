@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.25 (December)
+- Panel: the charge status and the current CPU state are shown in parentheses next to their section titles
+
 ## 0.24 (December)
 - Setup screen: clear instructions when root access is denied (add Tweaks in Magisk -> Superuser)
 
