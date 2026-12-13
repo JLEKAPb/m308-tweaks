@@ -2,9 +2,6 @@
 
 Module and app versions move together. Dates are 2026.
 
-## 0.27 (December)
-- Audio warm-up at boot: plays 0.4s of 192 kHz silence once after boot to wake the audio HAL from high-drain state
-
 ## 0.26 (December)
 - Panel: new Modem switch that turns the cell radio off (Wi-Fi and Bluetooth keep working)
 
