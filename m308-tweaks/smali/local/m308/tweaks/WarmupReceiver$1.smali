@@ -96,7 +96,7 @@
     const/4 v4, 0x1  # MODE_STREAM = 1
     const/4 v5, 0x0  # AUDIO_SESSION_ID_GENERATE = 0
 
-    invoke-direct {v3, v0, v1, v2, v4, v5}, Landroid/media/AudioTrack;-><init>(Landroid/media/AudioAttributes; Landroid/media/AudioFormat; III)V
+    invoke-direct {v3, v0, v1, v2, v4, v5}, Landroid/media/AudioTrack;-><init>(Landroid/media/AudioAttributes; Landroid/media/AudioFormat;III)V
 
     move-result-object v3  # v3 = AudioTrack
 
