@@ -13,10 +13,5 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE"/>
             </intent-filter>
         </service>
-        <receiver android:name="local.m308.tweaks.WarmupReceiver" android:exported="true">
-            <intent-filter>
-                <action android:name="local.m308.tweaks.WARMUP"/>
-            </intent-filter>
-        </receiver>
     </application>
 </manifest>
