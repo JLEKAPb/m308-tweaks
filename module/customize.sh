@@ -31,10 +31,10 @@ variant() {
     done
     return 1
 }
-# check FILE STOCK PATCHED: firmware must match; cur=1 if the dark file is active now
+# check FILE STOCK PATCHED [OLDPATCHED]: firmware must match; cur=1 if the dark file is active now
 check() {
     case "$(hash "$SYSROOT/$1")" in
-        "$3") cur=1 ;;
+        "$3"|"$4") cur=1 ;;
         "$2") cur=0 ;;
         *) abort "! different firmware: /$1" ;;
     esac
@@ -46,7 +46,7 @@ check $RES 90adcc1b32cf0538310e37f034623dd1e4dac0309f921b60e3c8313835fee687 2cba
 res_live=$cur
 check $SET 34a77c9c8964e9911203071ebdf081c3ca6fceb556c347b32db382412d1afd0e b9dc9acde6788fa41d5b163c68dd9d179ef81d05f3b3c8610786204f552992e5
 set_live=$cur
-check $SETI b19b951bfbca4d5c911e94c9804ab4723988d89fbd20eccb8d8ea2e938bc4700 628752f3232b9897db5ee9f99bf6effec2593a0f57abe77f0ea82ef210e99600
+check $SETI b19b951bfbca4d5c911e94c9804ab4723988d89fbd20eccb8d8ea2e938bc4700 628752f3232b9897db5ee9f99bf6effec2593a0f57abe77f0ea82ef210e99600 77e2949d44ba02bb268541da9a9cd811ebab28ec581655b4fa7a7e63565bc185   # last hash: the grey build from the first 0.27 test, still mounted on a device that installed it
 
 # keep what was chosen in the previous version of the panel, otherwise what is active now
 if [ -f "$SELF/ui.state" ]; then
