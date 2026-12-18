@@ -31,14 +31,16 @@ variant() {
     done
     return 1
 }
-# check FILE STOCK PATCHED [OLDPATCHED...]: firmware must match; cur=1 if the dark file is active now
+# check FILE STOCK PATCHED [OLD...]: firmware must match; cur=1 if the dark file is active now
+# (OLD = earlier builds of the patched file that may still be mounted on a device)
 check() {
-    case "$(hash "$SYSROOT/$1")" in
-        "$3"|"$4"|"$5") cur=1 ;;
-        "$2") cur=0 ;;
-        *) abort "! different firmware: /$1" ;;
-    esac
-    [ "$(hash "$MODPATH/parts/$1")" = "$3" ] || abort "! damaged file in zip: $1"
+    h=$(hash "$SYSROOT/$1"); f=$1; stock=$2; new=$3; shift 3
+    cur=
+    [ "$h" = "$stock" ] && cur=0
+    [ "$h" = "$new" ] && cur=1
+    for o in "$@"; do [ "$h" = "$o" ] && cur=1; done
+    [ -n "$cur" ] || abort "! different firmware: /$f"
+    [ "$(hash "$MODPATH/parts/$f")" = "$new" ] || abort "! damaged file in zip: $f"
 }
 
 live=$(variant "$(hash "$SYSROOT/$UI")") || abort "! different firmware: /$UI"
@@ -46,7 +48,7 @@ check $RES 90adcc1b32cf0538310e37f034623dd1e4dac0309f921b60e3c8313835fee687 2cba
 res_live=$cur
 check $SET 34a77c9c8964e9911203071ebdf081c3ca6fceb556c347b32db382412d1afd0e b9dc9acde6788fa41d5b163c68dd9d179ef81d05f3b3c8610786204f552992e5
 set_live=$cur
-check $SETI b19b951bfbca4d5c911e94c9804ab4723988d89fbd20eccb8d8ea2e938bc4700 806840eae873a63d730422e33ba26a3cf7152e5b4d54c8737bb9ce042c84162c 77e2949d44ba02bb268541da9a9cd811ebab28ec581655b4fa7a7e63565bc185 628752f3232b9897db5ee9f99bf6effec2593a0f57abe77f0ea82ef210e99600   # last two: earlier test builds that may still be mounted
+check $SETI b19b951bfbca4d5c911e94c9804ab4723988d89fbd20eccb8d8ea2e938bc4700 07df0bdce14c5bc9c718066696579becb5d9684a183303e77cf17f1b7f757764 806840eae873a63d730422e33ba26a3cf7152e5b4d54c8737bb9ce042c84162c 77e2949d44ba02bb268541da9a9cd811ebab28ec581655b4fa7a7e63565bc185 628752f3232b9897db5ee9f99bf6effec2593a0f57abe77f0ea82ef210e99600
 
 # keep what was chosen in the previous version of the panel, otherwise what is active now
 if [ -f "$SELF/ui.state" ]; then
