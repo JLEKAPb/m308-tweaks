@@ -127,6 +127,22 @@ else
     fail "Set settings=1 (got: $result)"
 fi
 
+# Test 9b: settings=1 moves the Settings app and its search screen together, settings=0 moves them back
+S=$TEST_DIR/module/system/priv-app/MtkSettings/MtkSettings.apk
+I=$TEST_DIR/module/system/priv-app/SettingsIntelligence/SettingsIntelligence.apk
+if [ -f "$S" ] && [ -f "$I" ]; then
+    pass "settings=1 enables MtkSettings and SettingsIntelligence"
+else
+    fail "settings=1 did not move both APKs"
+fi
+result=$(run_tweaks set settings 0)
+if [ "$result" = "ok" ] && [ ! -f "$S" ] && [ ! -f "$I" ] && [ -f "$TEST_DIR/module/parts/${S#$TEST_DIR/module/}" ] && [ -f "$TEST_DIR/module/parts/${I#$TEST_DIR/module/}" ]; then
+    pass "settings=0 moves both APKs back to parts/"
+else
+    fail "settings=0 (got: $result)"
+fi
+run_tweaks set settings 1 >/dev/null
+
 # Test 10: Set hires=1
 echo "--- Test: Set hires=1 ---"
 result=$(run_tweaks set hires 1)
