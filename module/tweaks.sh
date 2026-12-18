@@ -5,6 +5,7 @@ DIR=$(cd "$d" && pwd) || exit 1
 UI=system/priv-app/MtkSystemUI/MtkSystemUI.apk
 RES=system/framework/framework-res.apk
 SET=system/priv-app/MtkSettings/MtkSettings.apk
+SETI=system/priv-app/SettingsIntelligence/SettingsIntelligence.apk   # the search screen of Settings
 HIRES="system/vendor/etc/audio_policy.conf system/vendor/etc/audio_policy_configuration.xml"
 
 # BITS = bat aud clk volume shade (bat/aud: 1 = icon hidden, clk: 1 = clock centered), e.g. 10111; SystemUI.apk is assembled from chunks
@@ -53,7 +54,7 @@ case "$1" in
             clk) build "$B$A$3$V$Q" || { echo bad; exit 1; } ;;
             volume) build "$B$A$C$3$Q" || { echo bad; exit 1; } ;;
             shade) build "$B$A$C$V$3" && move $RES "$3" || { echo bad; exit 1; } ;;
-            settings) move $SET "$3" || { echo bad; exit 1; } ;;
+            settings) move $SET "$3" && move $SETI "$3" || { echo bad; exit 1; } ;;
             hires) for f in $HIRES; do move $f "$3" || { echo bad; exit 1; }; done ;;
             *) echo bad; exit 1 ;;
         esac

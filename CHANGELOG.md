@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.27 (December)
+- Dark theme: the search screen of the Settings app (a separate app, SettingsIntelligence) is dark too; it follows the Settings App switch
+
 ## 0.26 (December)
 - Panel: new Modem switch that turns the cell radio off (Wi-Fi and Bluetooth keep working)
 
