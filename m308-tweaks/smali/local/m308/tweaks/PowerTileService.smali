@@ -161,23 +161,10 @@
     return-void
 .end method
 
-.method public onStartListening()V
-    .locals 1
+.method public work(Z)V
+    .locals 4
 
-    const-string v0, "status"
-
-    invoke-static {v0}, Llocal/m308/tweaks/PowerTileService;->run(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-direct {p0, v0}, Llocal/m308/tweaks/PowerTileService;->show(Ljava/lang/String;)V
-
-    return-void
-.end method
-
-# tap: battery -> default -> performance -> battery
-.method public onClick()V
-    .locals 3
+    if-eqz p1, :status_only
 
     const-string v0, "status"
 
@@ -216,6 +203,7 @@
     :go
     invoke-static {v1}, Llocal/m308/tweaks/PowerTileService;->run(Ljava/lang/String;)Ljava/lang/String;
 
+    :status_only
     const-string v0, "status"
 
     invoke-static {v0}, Llocal/m308/tweaks/PowerTileService;->run(Ljava/lang/String;)Ljava/lang/String;
@@ -223,6 +211,44 @@
     move-result-object v0
 
     invoke-direct {p0, v0}, Llocal/m308/tweaks/PowerTileService;->show(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+# su and power.sh can take a while: never on the main thread
+.method private start(Z)V
+    .locals 2
+
+    new-instance v0, Ljava/lang/Thread;
+
+    new-instance v1, Llocal/m308/tweaks/PowerTileService$Task;
+
+    invoke-direct {v1, p0, p1}, Llocal/m308/tweaks/PowerTileService$Task;-><init>(Llocal/m308/tweaks/PowerTileService;Z)V
+
+    invoke-direct {v0, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
+
+    return-void
+.end method
+
+.method public onStartListening()V
+    .locals 1
+
+    const/4 v0, 0x0
+
+    invoke-direct {p0, v0}, Llocal/m308/tweaks/PowerTileService;->start(Z)V
+
+    return-void
+.end method
+
+# tap: battery -> default -> performance -> battery
+.method public onClick()V
+    .locals 1
+
+    const/4 v0, 0x1
+
+    invoke-direct {p0, v0}, Llocal/m308/tweaks/PowerTileService;->start(Z)V
 
     return-void
 .end method

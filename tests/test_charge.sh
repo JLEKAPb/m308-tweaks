@@ -304,6 +304,29 @@ fi
 # Cleanup: kill the sleep process
 kill "$SLEEP_PID" 2>/dev/null || true
 
+# Test: the limit file disappears while the loop holds charging -> the loop frees charging and stops
+echo "--- Test: Limit file broken while held ---"
+stub_dir="$TEST_DIR/stub_broken"
+mkdir -p "$stub_dir"
+create_charge_stubs "$stub_dir"
+setup_charge_env "$stub_dir"
+export M308_TICK=1
+bash "$module_dir/charge.sh" set 80 >/dev/null
+i=0; while [ $i -lt 10 ] && [ "$(cat "$stub_dir/current_cmd")" != "0 1" ]; do sleep 0.3; i=$((i+1)); done
+if [ "$(cat "$stub_dir/current_cmd")" = "0 1" ]; then
+    pass "Loop holds charging at 100% with limit 80"
+else
+    fail "Loop did not hold charging (current_cmd: $(cat "$stub_dir/current_cmd"))"
+fi
+echo off > "$stub_dir/charge.conf"
+i=0; while [ $i -lt 15 ] && [ "$(cat "$stub_dir/current_cmd")" != "0 0" ]; do sleep 0.3; i=$((i+1)); done
+if [ "$(cat "$stub_dir/current_cmd")" = "0 0" ]; then
+    pass "Broken limit file: charging released"
+else
+    fail "Broken limit file: charging still held (current_cmd: $(cat "$stub_dir/current_cmd"))"
+fi
+export M308_TICK=10
+
 echo ""
 echo "=== charge.sh test results: $PASS passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

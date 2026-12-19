@@ -186,7 +186,7 @@ var TEXT = {
     install: 'Установить модуль', update: 'Обновить модуль', retry: 'Повторить',
     su_none: 'Модуль не установлен.', su_old: 'Версия модуля отличается от приложения.', su_noroot: 'Нет root-доступа. Разрешите его в Magisk и повторите.',
     su_denied: 'Нет доступа root.', su_denied_steps: 'Откройте Magisk, перейдите на вкладку Superuser, нажмите + и добавьте Tweaks. Затем вернитесь сюда и нажмите кнопку ниже.',
-    su_pending: 'Установлено. Перезагрузите, чтобы заверчить.', su_busy: 'Установка…', su_fail: 'Не удалось установить. Подробности ниже.' }
+    su_pending: 'Установлено. Перезагрузите, чтобы завершить.', su_busy: 'Установка…', su_fail: 'Не удалось установить. Подробности ниже.' }
 };
 var ACTIONS = ['108', '103', '100', '116', '0'];
 var TIMES = ['300', '400', '500', '600', '800', '1000', '1500'];
@@ -194,7 +194,7 @@ var DEFAULT = ['108', '103', '100', '0', '600'];
 var HOLD_MS = 900;
 var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
-var APP_MOD = '0.27';
+var APP_MOD = '0.28';
 var chg = { limit: 'off', state: '' };
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
@@ -309,7 +309,6 @@ function loadPower() {
 }
 function loadModem() {
   var r = run('modem', 'status').split(/\s+/);
-  if (r.length < 1) { sys.modem = '0'; return; }
   sys.modem = r[0] === 'on' ? '0' : (r[0] === 'off' ? '1' : '');
 }
 function saveKeys(next) {
@@ -328,7 +327,7 @@ function savePower(mode) {
 function showAll() {
   each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
   stopHold();
-  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadModem();
+  loadSystem(); loadAnim(); loadCharge(); loadKeys();
   pow.applied = false; loadPower();
   render();
   window.scrollTo(0, 0);
@@ -362,7 +361,7 @@ each('[data-g="modem"]', function (row) {
     if (v !== '0' && v !== '1') return;
     var ok = run('modem', 'set ' + (v === '1' ? 'on' : 'off')) === 'ok';
     sysmsg = ok ? 'saved' : 'failed';
-    loadSystem(); loadModem(); render();
+    loadSystem(); render();
   };
 });
 each('[data-k]', function (row) {
@@ -460,13 +459,11 @@ el('inst').onclick = function () {
       'magisk --install-module /data/local/tmp/m308-tweaks.zip; echo exit=$?; rm -f /data/local/tmp/m308-tweaks.zip';
     var out = String(ksu.exec(cmd)).trim();
     setup.log = out.split('\n').slice(-14).join('\n');
-    // Check for root-denied errors and show clear hint
+    // root denied: su printed an error, or did not run at all (Bridge.exec returns an empty string then)
     var lowerOut = out.toLowerCase();
-    if (lowerOut.includes('permission denied') || lowerOut.includes('su: not found')) {
-      setup.msg = 'su_denied';
-    }
+    var denied = out === '' || lowerOut.includes('permission denied') || lowerOut.includes('su: not found');
     var s = modState();
-    if (s === 'pending') { setup.state = 'pending'; setup.msg = ''; } else { setup.msg = 'su_fail'; }
+    if (s === 'pending') { setup.state = 'pending'; setup.msg = ''; } else { setup.msg = denied ? 'su_denied' : 'su_fail'; }
     render();
   }, 80);
 };

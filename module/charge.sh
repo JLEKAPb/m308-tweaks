@@ -33,7 +33,8 @@ plugged() {
 loop() {
     trap 'unlock; [ "$(cat "$STATE" 2>/dev/null)" = held ] && free; exit 0' TERM INT TERM
     while :; do
-        L=$(limit) || break
+        # the limit was removed or the file broke while the loop runs: do not leave charging held
+        L=$(limit) || { [ "$(cat "$STATE" 2>/dev/null)" = held ] && free; unlock; rm -f "$PIDF"; break; }
         cap=$(cat "$PS/battery/capacity" 2>/dev/null)
         case "$cap" in ''|*[!0-9]*) cap= ;; esac
         held=0; [ "$(cat "$STATE" 2>/dev/null)" = held ] && held=1
