@@ -2,6 +2,13 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.28 (December)
+- Removing the module now restores airplane mode and the radio list if the modem switch was off (new uninstall.sh)
+- Power tile: root commands run in the background, no more risk of freezing the shade
+- App: a hung root command is killed after 120 s; "root denied" is shown correctly when su is unavailable
+- Charge limit: if the limit setting disappears while charging is held, charging is released
+- Fixed a typo in the Russian text; removed duplicate modem state reads
+
 ## 0.27 (December)
 - Dark theme: the search screen of the Settings app (a separate app, SettingsIntelligence) is dark too; it follows the Settings App switch
 

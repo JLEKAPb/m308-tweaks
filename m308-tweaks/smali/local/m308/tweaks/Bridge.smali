@@ -74,6 +74,17 @@
 
     move-result-object v2
 
+    # watchdog: kills su after 120 s so a hung command cannot block the caller forever
+    new-instance v5, Llocal/m308/tweaks/Bridge$Kill;
+
+    invoke-direct {v5, v2}, Llocal/m308/tweaks/Bridge$Kill;-><init>(Ljava/lang/Process;)V
+
+    new-instance v6, Ljava/lang/Thread;
+
+    invoke-direct {v6, v5}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+
+    invoke-virtual {v6}, Ljava/lang/Thread;->start()V
+
     new-instance v3, Ljava/io/BufferedReader;
 
     new-instance v4, Ljava/io/InputStreamReader;
@@ -102,6 +113,8 @@
     goto :loop
 
     :eof
+    invoke-virtual {v6}, Ljava/lang/Thread;->interrupt()V
+
     invoke-virtual {v2}, Ljava/lang/Process;->waitFor()I
     :try_end
     .catch Ljava/lang/Exception; {:try_start .. :try_end} :done
