@@ -41,24 +41,9 @@ The module replaces `SystemUI`, `framework-res` and `MtkSettings` (systemlessly,
 
 Make a full partition backup before you install anything. Use at your own risk, there is no warranty.
 
-## Install
-
-1. Download `tweaks.apk` from the Releases page and install it: `adb install -r tweaks.apk`
-2. Open **Tweaks** and allow root access in Magisk (also open Magisk -> Superuser and make sure Tweaks is enabled there).
-3. On the first launch tap **Install module** (the Magisk module is inside the app), then reboot with the hold-to-apply button.
-4. Optional: add the **CPU profile** tile to the quick settings panel.
-
-When a new app version carries a newer module, the app offers **Update module**.
-
 ## Charge limit
 
 A small background service (`charge.sh`) pauses charging when the battery reaches the chosen level by writing `0 1` to `/proc/mtk_battery_cmd/current_cmd`, and resumes it 5 % below the limit (`0 0`). If the cable is unplugged during the pause, charging is allowed again. It works only on MediaTek devices that have this file. The panel offers Off, 60, 70, 80, 85 and 90 %; the script itself accepts any value from 50 to 99.
-
-## Uninstall
-
-1. In Magisk, remove the **Tweaks** module and reboot. Everything the module changed (system files are replaced systemlessly) goes back to stock.
-2. Remove the app: `adb uninstall local.m308.tweaks`
-3. If charging ever seems stuck, release it: `adb shell "su -c 'echo 0 0 > /proc/mtk_battery_cmd/current_cmd'"`
 
 ## How it works
 
@@ -93,6 +78,7 @@ What this means:
 - Charge limit status: `wait` = waiting for the limit, `held` = charging is paused, `stopped` = the service is not running (reboot or pick the limit again). Check with: `adb shell su -c 'sh /data/adb/modules/m308_tweaks/charge.sh status'`
 - **The Up/Down button does not react while the screen is off** (for example pause works once and then stops): in Poweramp turn on **Notifications** and **Settings > Misc > Keep Service**. Otherwise Poweramp removes its notification and stops its service after a pause, and the media buttons have nothing to control.
 - If a status bar icon is hidden by mistake, use the panel switches or run `adb shell su -c 'settings delete secure icon_blacklist'`.
+- If charging ever seems stuck, release it: `adb shell "su -c 'echo 0 0 > /proc/mtk_battery_cmd/current_cmd'"`
 
 ## Known limitations
 
