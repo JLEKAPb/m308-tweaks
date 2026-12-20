@@ -74,17 +74,12 @@ What this means:
 
 ## Troubleshooting
 
+- **First launch**: open **Tweaks** and allow root access in Magisk (also check Magisk -> Superuser that Tweaks is enabled). Tap **Install module** (the Magisk module is inside the app), then reboot with the hold-to-apply button. When a new app version carries a newer module, the app offers **Update module**. Optional: add the **CPU profile** tile to the quick settings panel.
 - **"Module version differs from the app"**: tap **Update module** and reboot.
 - Charge limit status: `wait` = waiting for the limit, `held` = charging is paused, `stopped` = the service is not running (reboot or pick the limit again). Check with: `adb shell su -c 'sh /data/adb/modules/m308_tweaks/charge.sh status'`
 - **The Up/Down button does not react while the screen is off** (for example pause works once and then stops): in Poweramp turn on **Notifications** and **Settings > Misc > Keep Service**. Otherwise Poweramp removes its notification and stops its service after a pause, and the media buttons have nothing to control.
 - If a status bar icon is hidden by mistake, use the panel switches or run `adb shell su -c 'settings delete secure icon_blacklist'`.
 - If charging ever seems stuck, release it: `adb shell "su -c 'echo 0 0 > /proc/mtk_battery_cmd/current_cmd'"`
-
-## Known limitations
-
-- Charge limit has been tested on one unit only. Check it on your player before relying on it.
-- Only one device and one firmware version have been tested.
-- Settings that replace system files apply after a reboot.
 
 ## Disclaimer
 
