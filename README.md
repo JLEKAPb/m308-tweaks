@@ -19,7 +19,7 @@ A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750)
 | **Status bar** | Hide the volume icon, hide the battery icon (the percentage stays), center the clock |
 | **Sound** | Hi-Res Output for AUX in Poweramp (32 bit, 192 kHz) |
 | **Animations** | Default, Fast or Off |
-| **Buttons** | Remap the hardware Up and Down buttons, with separate short and long press actions |
+| **Buttons** | Set the action of the hardware Up and Down buttons (next, previous, play / pause, screen on/off). Android handles them itself, so they also work with the screen off. A change needs a reboot |
 | **Battery** | Charge limit (Off, 60, 70, 80, 85 or 90 %): pauses charging at the chosen level and resumes 5 % below it. Resumes by itself if the cable is unplugged. MediaTek only |
 | **CPU power profile** | Max battery (big cores off, little cores at the lowest frequency, also with the screen off), Default, Max performance. Applies instantly |
 | **Quick settings tile** | "CPU profile" tile that cycles the three CPU profiles with one tap |

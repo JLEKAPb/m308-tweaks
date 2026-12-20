@@ -31,9 +31,9 @@ key 103   MEDIA_PREVIOUS
 key 102   HOME
 key 105   DPAD_LEFT
 key 106   DPAD_RIGHT
-#key 115   VOLUME_UP
+key 115   MEDIA_NEXT
 key 114   MEDIA_PLAY_PAUSE
-# keys 115 (Up) and 114 (Down): mapped here when the button has no long action, otherwise m308keys handles them (see keys.sh)
+# keys 115 (Up) and 114 (Down) are set by keys.sh from the app settings
 key 113   MUTE
 key 116   POWER
 key 212   CAMERA

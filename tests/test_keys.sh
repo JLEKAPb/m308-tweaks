@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test_keys.sh - buttons without a long action are mapped in the key layout; the others go to m308keys
+# test_keys.sh - the Up and Down buttons are mapped in the system key layout
 module_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../module" && pwd)"
 
 PASS=0
@@ -11,43 +11,42 @@ fail() { FAIL=$((FAIL+1)); echo "FAIL: $1"; }
 check() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1 (got '$2', want '$3')"; fi; }
 
 echo "=== keys.sh tests ==="
-mkdir -p "$T/data" "$T/mod"
+mkdir -p "$T/data" "$T/mod/system/usr/keylayout"
 cp "$module_dir/keys.sh" "$T/mod/"
-mkdir -p "$T/mod/system/usr/keylayout"
 cp "$module_dir/system/usr/keylayout/mtk-kpd.kl" "$T/mod/system/usr/keylayout/"
-# stand-in for m308keys: records its arguments
-printf '#!/bin/sh\necho "$*" > "%s/args.txt"\n' "$T" > "$T/fake"
-chmod +x "$T/fake"
 KL="$T/mod/system/usr/keylayout/mtk-kpd.kl"
 cp "$KL" "$T/live.kl"   # layout in use = the shipped one
-export M308_DATA="$T/data" M308_KEYS="$T/fake" M308_KL_LIVE="$T/live.kl"
+export M308_DATA="$T/data" M308_KL_LIVE="$T/live.kl"
 keys() { sh "$T/mod/keys.sh" "$@"; }
-args() { sleep 0.3; cat "$T/args.txt" 2>/dev/null; rm -f "$T/args.txt"; }
 
-echo "--- default: Down = native pause, Up goes to m308keys ---"
-keys start; check "Up handled by m308keys, Down not" "$(args)" "108 103 0 0 600"
-check "status: no reboot needed" "$(keys status | awk '{print $7}')" "0"
+echo "--- shipped layout = defaults ---"
+check "default status, no reboot needed" "$(keys status)" "108 100 0"
+check "Down = play/pause in the shipped layout" "$(grep -c '^key 114 *MEDIA_PLAY_PAUSE' "$KL")" "1"
+check "Up = next in the shipped layout" "$(grep -c '^key 115 *MEDIA_NEXT' "$KL")" "1"
+keys start
+check "start leaves the shipped layout as it is" "$(cmp -s "$KL" "$T/live.kl" && echo same)" "same"
 
-echo "--- Up without long action -> mapped in the layout, reboot needed ---"
-keys set 108 0 100 0 600 >/dev/null
-check "key 115 mapped to MEDIA_NEXT for next boot" "$(grep -c '^key 115 *MEDIA_NEXT' "$KL")" "1"
-check "layout in use unchanged: m308keys still gets the Up button" "$(args)" "108 0 0 0 600"
-check "status: reboot needed" "$(keys status | awk '{print $7}')" "1"
-
-echo "--- after the reboot (layout in use updated) ---"
+echo "--- change the actions ---"
+check "set returns ok" "$(keys set 100 103)" "ok"
+check "Up = play/pause" "$(grep -c '^key 115 *MEDIA_PLAY_PAUSE' "$KL")" "1"
+check "Down = previous" "$(grep -c '^key 114 *MEDIA_PREVIOUS' "$KL")" "1"
+check "status: reboot needed" "$(keys status)" "100 103 1"
 cp "$KL" "$T/live.kl"
-keys start; check "m308keys gets nothing for both buttons" "$(args)" "0 0 0 0 600"
-check "status: no reboot needed" "$(keys status | awk '{print $7}')" "0"
+check "status after the reboot" "$(keys status)" "100 103 0"
 
-echo "--- long action on Down -> back to m308keys ---"
-keys set 108 103 100 116 600 >/dev/null
-check "key 114 unmapped for next boot" "$(grep -c '^#key 114 *VOLUME_DOWN' "$KL")" "1"
-check "key 115 unmapped for next boot" "$(grep -c '^#key 115 *VOLUME_UP' "$KL")" "1"
-check "status: reboot needed" "$(keys status | awk '{print $7}')" "1"
+echo "--- Nothing -> button unmapped ---"
+keys set 0 0 >/dev/null
+check "key 115 unmapped" "$(grep -c '^#key 115 *VOLUME_UP' "$KL")" "1"
+check "key 114 unmapped" "$(grep -c '^#key 114 *VOLUME_DOWN' "$KL")" "1"
 check "other lines of the layout untouched" "$(grep -c '^key 108 *MEDIA_NEXT' "$KL")" "1"
 
+echo "--- old five value config keeps its short actions ---"
+echo "103 108 100 116 800" > "$T/data/keys.conf"
+check "status from an old config" "$(keys status | cut -d' ' -f1-2)" "103 100"
+
 echo "--- invalid values rejected ---"
-check "bad set rejected" "$(keys set 1 2 3 4 5)" "bad"
+check "bad set rejected" "$(keys set 1 2)" "bad"
+check "old five value set rejected" "$(keys set 108 103 100 0 600)" "bad"
 
 echo ""
 echo "=== keys.sh test results: $PASS passed, $FAIL failed ==="

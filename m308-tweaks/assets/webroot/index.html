@@ -90,12 +90,10 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   <h2 data-t="up"></h2>
   <div class="card">
     <div class="row" data-k="0"><div data-t="tap"></div><div class="val"></div></div>
-    <div class="row" data-k="1"><div data-t="hold"></div><div class="val"></div></div>
   </div>
   <h2 data-t="down"></h2>
   <div class="card">
-    <div class="row" data-k="2"><div data-t="tap"></div><div class="val"></div></div>
-    <div class="row" data-k="3"><div data-t="hold"></div><div class="val"></div></div>
+    <div class="row" data-k="1"><div data-t="tap"></div><div class="val"></div></div>
   </div>
   <div class="hint" id="keymsg"></div>
 </div>
@@ -148,8 +146,7 @@ var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', statusbar: 'Status bar', volume: 'Volume panel', shade: 'Quick settings and Notifications', pending: 'Reboot first to finish the update.',
     settings: 'Settings App', sound: 'Sound', saved: 'Saved. Reboot to apply.',
     failed: 'Could not save', keyreboot: 'Reboot to apply the button change.', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
-    up: 'Up button', down: 'Down button', tap: 'Tap', hold: 'Hold', general: 'General', time: 'Hold time', sec: ' s',
-    reset: 'Reset buttons',
+    up: 'Up button', down: 'Down button', tap: 'Action',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
     p_bat: 'Max battery', p_bat_d: 'powersave — lowest frequency',
@@ -169,8 +166,7 @@ var TEXT = {
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', statusbar: 'Статус-бар', volume: 'Панель громкости', shade: 'Шторка и уведомления', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     settings: 'Приложение «Настройки»', sound: 'Звук', saved: 'Сохранено. Нужна перезагрузка.',
     failed: 'Не удалось сохранить', keyreboot: 'Перезагрузите, чтобы применить изменение кнопок.', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
-    up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', tap: 'Коротко', hold: 'Долго', general: 'Общее', time: 'Удержание', sec: ' с',
-    reset: 'Сбросить кнопки',
+    up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', tap: 'Действие',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',
     p_bat: 'Максимум батареи', p_bat_d: 'powersave — минимальная частота',
@@ -189,12 +185,11 @@ var TEXT = {
     su_pending: 'Установлено. Перезагрузите, чтобы завершить.', su_busy: 'Установка…', su_fail: 'Не удалось установить. Подробности ниже.' }
 };
 var ACTIONS = ['108', '103', '100', '116', '0'];
-var TIMES = ['300', '400', '500', '600', '800', '1000', '1500'];
-var DEFAULT = ['108', '103', '100', '0', '600'];
+var DEFAULT = ['108', '100'];
 var HOLD_MS = 900;
 var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
-var APP_MOD = '0.29';
+var APP_MOD = '0.30';
 var chg = { limit: 'off', state: '' };
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
@@ -231,7 +226,7 @@ function loadAnim() {
   anim = (v === '' || v === 'null') ? '1' : String(Number(v));
   if (anim === 'NaN') anim = '1';
 }
-function label(i, v) { return i === 4 ? (v / 1000) + t('sec') : t('a' + v); }
+function label(i, v) { return t('a' + v); }
 
 function render() {
   each('[data-t]', function (n) { n.textContent = t(n.getAttribute('data-t')); });
@@ -253,7 +248,7 @@ function render() {
   var cst = chg.limit === 'off' ? '' : chg.state === 'stopped' ? t('chg_stopped') : chg.state === 'held' ? t('chg_held') : '';
   el('chglive').textContent = cst ? ' (' + cst + ')' : '';
   el('keymsg').textContent = keymsg ? t(keymsg) : '';
-  el('keymsg').className = keymsg === 'running' || keymsg === 'keyreboot' ? 'hint' : 'hint err';
+  el('keymsg').className = keymsg === 'keyreboot' ? 'hint' : 'hint err';
   el('sysmsg').textContent = t(sysmsg);
   el('sysmsg').className = sysmsg === 'failed' || sysmsg === 'nostate' || sysmsg === 'pending' ? 'hint err' : 'hint';
   if (pow.err) {
@@ -287,9 +282,9 @@ function render() {
 
 function loadKeys() {
   var r = run('keys', 'status').split(/\s+/);
-  if (r.length !== 6 && r.length !== 7) { keymsg = 'nostate'; return; }
-  keys = r.slice(0, 5);
-  keymsg = r[6] === '1' ? 'keyreboot' : r[5] === '1' ? 'running' : 'stopped';
+  if (r.length !== 3) { keymsg = 'nostate'; return; }
+  keys = r.slice(0, 2);
+  keymsg = r[2] === '1' ? 'keyreboot' : '';
 }
 function loadSystem() {
   sys = {};
@@ -368,7 +363,7 @@ each('[data-k]', function (row) {
   row.onclick = function () {
     var i = Number(row.getAttribute('data-k')), menu = el('menu');
     menu.textContent = '';
-    (i === 4 ? TIMES : ACTIONS).forEach(function (v) {
+    ACTIONS.forEach(function (v) {
       var o = document.createElement('div');
       o.className = v === keys[i] ? 'opt on' : 'opt';
       o.textContent = label(i, v);

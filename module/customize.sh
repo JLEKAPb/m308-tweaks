@@ -1,7 +1,3 @@
-set_perm "$MODPATH/m308keys" 0 0 0755
-"$MODPATH/m308keys" --test || abort "! m308keys failed (code $?), module not installed"
-ui_print "- buttons found, OK"
-
 MODS=${M308_MODS:-/data/adb/modules}
 SYSROOT=${M308_SYSROOT:-}
 SELF=$MODS/m308_tweaks

@@ -1,27 +1,26 @@
 #!/system/bin/sh
-# keys.sh start | status | set UP_SHORT UP_LONG DOWN_SHORT DOWN_LONG LONG_MS
-# A button with a short action and no long action ("Nothing") is mapped in the system key layout:
-# Android handles it itself, so it also works while the screen is off. Only buttons with a long
-# action are read by m308keys. The key layout is read at boot: a change needs a reboot.
+# keys.sh start | status | set UP DOWN
+# Each button is mapped in the system key layout (mtk-kpd.kl), so Android handles it itself.
+# The layout is read at boot: a change needs a reboot.
 DIR=$(cd "${0%/*}" && pwd)
 DATA=${M308_DATA:-/data/adb/m308_tweaks}
 CONF=$DATA/keys.conf
 KL_MOD=${M308_KL_MOD:-$DIR/system/usr/keylayout/mtk-kpd.kl}
 KL_LIVE=${M308_KL_LIVE:-/system/usr/keylayout/mtk-kpd.kl}
-KEYS=${M308_KEYS:-$DIR/m308keys}
-DEFAULT="108 103 100 0 600"
+DEFAULT="108 100"
 
 valid() {
-    [ $# -eq 5 ] || return 1
-    for a in "$1" "$2" "$3" "$4"; do
+    [ $# -eq 2 ] || return 1
+    for a in "$1" "$2"; do
         case "$a" in 0|100|103|108|116) ;; *) return 1 ;; esac
     done
-    case "$5" in 300|400|500|600|800|1000|1500) ;; *) return 1 ;; esac
 }
 
+# UP DOWN; an old five value config (UP_SHORT UP_LONG DOWN_SHORT DOWN_LONG LONG_MS) keeps its short actions
 load() {
-    CUR=$(cat "$CONF" 2>/dev/null)
-    valid $CUR || CUR=$DEFAULT
+    set -- $(cat "$CONF" 2>/dev/null)
+    [ $# -eq 5 ] && set -- $1 $3
+    valid "$@" && CUR="$1 $2" || CUR=$DEFAULT
 }
 
 # name of the system key for an action code
@@ -36,9 +35,9 @@ kline() {
     grep -m1 "^key $2[ 	]" "$1" 2>/dev/null | tr -s ' 	' ' '
 }
 
-# wanted layout line for a button: kwant CODE SHORT LONG
+# wanted layout line for a button: kwant CODE ACTION
 kwant() {
-    [ "$3" = 0 ] && n=$(kname "$2") || n=
+    n=$(kname "$2")
     [ -n "$n" ] && echo "key $1 $n"
 }
 
@@ -46,8 +45,9 @@ kwant() {
 kwrite() {
     [ -f "$KL_MOD" ] || return 0
     set -- $CUR
-    up=$(kwant 115 $1 $2)
-    dn=$(kwant 114 $3 $4)
+    # same spacing as the rest of the layout file
+    up=$(kwant 115 $1 | sed 's/^key \([0-9]*\) /key \1   /')
+    dn=$(kwant 114 $2 | sed 's/^key \([0-9]*\) /key \1   /')
     tmp=$KL_MOD.new
     sed -e "s/^#\{0,1\}key 115[ 	].*/${up:-#key 115   VOLUME_UP}/" \
         -e "s/^#\{0,1\}key 114[ 	].*/${dn:-#key 114   VOLUME_DOWN}/" "$KL_MOD" > "$tmp" || { rm -f "$tmp"; return 0; }
@@ -58,32 +58,16 @@ kwrite() {
 # 1 when the layout in use differs from the configuration (reboot needed)
 kreboot() {
     set -- $CUR
-    [ "$(kline "$KL_LIVE" 115)" = "$(kwant 115 $1 $2)" ] && [ "$(kline "$KL_LIVE" 114)" = "$(kwant 114 $3 $4)" ] && echo 0 || echo 1
-}
-
-start() {
-    load
-    kwrite
-    set -- $CUR
-    # a button already mapped by the layout in use is not handled by m308keys
-    [ -n "$(kline "$KL_LIVE" 115)" ] && { a=0; b=0; } || { a=$1; b=$2; }
-    [ -n "$(kline "$KL_LIVE" 114)" ] && { c=0; d=0; } || { c=$3; d=$4; }
-    old=$(pidof m308keys)
-    [ -n "$old" ] && kill $old 2>/dev/null
-    nohup "$KEYS" $a $b $c $d $5 >/dev/null 2>&1 </dev/null &
+    [ "$(kline "$KL_LIVE" 115)" = "$(kwant 115 $1)" ] && [ "$(kline "$KL_LIVE" 114)" = "$(kwant 114 $2)" ] && echo 0 || echo 1
 }
 
 case "$1" in
-    start) start ;;
-    status)
-        load
-        sleep 0.2
-        if [ -n "$(pidof m308keys)" ]; then r=1; else r=0; fi
-        echo "$CUR $r $(kreboot)" ;;
+    start) load; kwrite ;;
+    status) load; echo "$CUR $(kreboot)" ;;
     set)
         shift
         valid "$@" || { echo bad; exit 1; }
         mkdir -p "$DATA" && echo "$*" > "$CONF" || { echo bad; exit 1; }
-        start
+        load; kwrite
         echo ok ;;
 esac

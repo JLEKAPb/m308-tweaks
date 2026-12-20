@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.30 (December)
+- Buttons: the hold action and the hold time are removed. The Up and Down buttons have one action each and are handled by Android itself (system key layout); the helper process is gone. A change needs a reboot; the panel says so
+
 ## 0.29 (December)
 - Buttons: a button with a tap action and no hold action is now handled by Android itself (system key layout), so it also works with the screen off. The default Down button (play / pause) works this way. A button with a hold action is still read by the helper process. Changing this needs a reboot; the panel says so
 
