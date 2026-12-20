@@ -32,9 +32,8 @@ key 102   HOME
 key 105   DPAD_LEFT
 key 106   DPAD_RIGHT
 #key 115   VOLUME_UP
-#key 114   VOLUME_DOWN
-# key 115 (Up) is handled by m308keys
-# key 114 (Down) is handled by m308keys
+key 114   MEDIA_PLAY_PAUSE
+# keys 115 (Up) and 114 (Down): mapped here when the button has no long action, otherwise m308keys handles them (see keys.sh)
 key 113   MUTE
 key 116   POWER
 key 212   CAMERA

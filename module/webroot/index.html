@@ -147,7 +147,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', statusbar: 'Status bar', volume: 'Volume panel', shade: 'Quick settings and Notifications', pending: 'Reboot first to finish the update.',
     settings: 'Settings App', sound: 'Sound', saved: 'Saved. Reboot to apply.',
-    failed: 'Could not save', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
+    failed: 'Could not save', keyreboot: 'Reboot to apply the button change.', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     up: 'Up button', down: 'Down button', tap: 'Tap', hold: 'Hold', general: 'General', time: 'Hold time', sec: ' s',
     reset: 'Reset buttons',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
@@ -168,7 +168,7 @@ var TEXT = {
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', statusbar: 'Статус-бар', volume: 'Панель громкости', shade: 'Шторка и уведомления', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     settings: 'Приложение «Настройки»', sound: 'Звук', saved: 'Сохранено. Нужна перезагрузка.',
-    failed: 'Не удалось сохранить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
+    failed: 'Не удалось сохранить', keyreboot: 'Перезагрузите, чтобы применить изменение кнопок.', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
     up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', tap: 'Коротко', hold: 'Долго', general: 'Общее', time: 'Удержание', sec: ' с',
     reset: 'Сбросить кнопки',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
@@ -194,7 +194,7 @@ var DEFAULT = ['108', '103', '100', '0', '600'];
 var HOLD_MS = 900;
 var lang = 'en', keys = DEFAULT.slice(), sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
-var APP_MOD = '0.28';
+var APP_MOD = '0.29';
 var chg = { limit: 'off', state: '' };
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
@@ -253,7 +253,7 @@ function render() {
   var cst = chg.limit === 'off' ? '' : chg.state === 'stopped' ? t('chg_stopped') : chg.state === 'held' ? t('chg_held') : '';
   el('chglive').textContent = cst ? ' (' + cst + ')' : '';
   el('keymsg').textContent = keymsg ? t(keymsg) : '';
-  el('keymsg').className = keymsg === 'running' ? 'hint' : 'hint err';
+  el('keymsg').className = keymsg === 'running' || keymsg === 'keyreboot' ? 'hint' : 'hint err';
   el('sysmsg').textContent = t(sysmsg);
   el('sysmsg').className = sysmsg === 'failed' || sysmsg === 'nostate' || sysmsg === 'pending' ? 'hint err' : 'hint';
   if (pow.err) {
@@ -287,9 +287,9 @@ function render() {
 
 function loadKeys() {
   var r = run('keys', 'status').split(/\s+/);
-  if (r.length !== 6) { keymsg = 'nostate'; return; }
+  if (r.length !== 6 && r.length !== 7) { keymsg = 'nostate'; return; }
   keys = r.slice(0, 5);
-  keymsg = r[5] === '1' ? 'running' : 'stopped';
+  keymsg = r[6] === '1' ? 'keyreboot' : r[5] === '1' ? 'running' : 'stopped';
 }
 function loadSystem() {
   sys = {};

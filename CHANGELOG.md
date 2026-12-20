@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.29 (December)
+- Buttons: a button with a tap action and no hold action is now handled by Android itself (system key layout), so it also works with the screen off. The default Down button (play / pause) works this way. A button with a hold action is still read by the helper process. Changing this needs a reboot; the panel says so
+
 ## 0.28 (December)
 - Removing the module now restores airplane mode and the radio list if the modem switch was off (new uninstall.sh)
 - Power tile: root commands run in the background, no more risk of freezing the shade
