@@ -91,6 +91,7 @@ What this means:
 
 - **"Module version differs from the app"**: tap **Update module** and reboot.
 - Charge limit status: `wait` = waiting for the limit, `held` = charging is paused, `stopped` = the service is not running (reboot or pick the limit again). Check with: `adb shell su -c 'sh /data/adb/modules/m308_tweaks/charge.sh status'`
+- **The Up/Down button does not react while the screen is off** (for example pause works once and then stops): in Poweramp turn on **Notifications** and **Settings > Misc > Keep Service**. Otherwise Poweramp removes its notification and stops its service after a pause, and the media buttons have nothing to control.
 - If a status bar icon is hidden by mistake, use the panel switches or run `adb shell su -c 'settings delete secure icon_blacklist'`.
 
 ## Known limitations
