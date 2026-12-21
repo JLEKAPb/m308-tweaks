@@ -55,10 +55,13 @@ kwrite() {
     rm -f "$tmp"
 }
 
-# 1 when the layout in use differs from the configuration (reboot needed)
+# "U D": 1 for each button whose layout line in use differs from the configuration (reboot needed)
 kreboot() {
     set -- $CUR
-    [ "$(kline "$KL_LIVE" 115)" = "$(kwant 115 $1)" ] && [ "$(kline "$KL_LIVE" 114)" = "$(kwant 114 $2)" ] && echo 0 || echo 1
+    u=0; d=0
+    [ "$(kline "$KL_LIVE" 115)" = "$(kwant 115 $1)" ] || u=1
+    [ "$(kline "$KL_LIVE" 114)" = "$(kwant 114 $2)" ] || d=1
+    echo "$u $d"
 }
 
 case "$1" in

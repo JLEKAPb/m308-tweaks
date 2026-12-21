@@ -20,7 +20,7 @@ export M308_DATA="$T/data" M308_KL_LIVE="$T/live.kl"
 keys() { sh "$T/mod/keys.sh" "$@"; }
 
 echo "--- shipped layout = defaults ---"
-check "default status, no reboot needed" "$(keys status)" "108 100 0"
+check "default status, no reboot needed" "$(keys status)" "108 100 0 0"
 check "Down = play/pause in the shipped layout" "$(grep -c '^key 114 *MEDIA_PLAY_PAUSE' "$KL")" "1"
 check "Up = next in the shipped layout" "$(grep -c '^key 115 *MEDIA_NEXT' "$KL")" "1"
 keys start
@@ -30,9 +30,12 @@ echo "--- change the actions ---"
 check "set returns ok" "$(keys set 100 103)" "ok"
 check "Up = play/pause" "$(grep -c '^key 115 *MEDIA_PLAY_PAUSE' "$KL")" "1"
 check "Down = previous" "$(grep -c '^key 114 *MEDIA_PREVIOUS' "$KL")" "1"
-check "status: reboot needed" "$(keys status)" "100 103 1"
+check "status: reboot needed" "$(keys status)" "100 103 1 1"
 cp "$KL" "$T/live.kl"
-check "status after the reboot" "$(keys status)" "100 103 0"
+check "status after the reboot" "$(keys status)" "100 103 0 0"
+keys set 100 100 >/dev/null
+check "only the changed button is marked" "$(keys status)" "100 100 0 1"
+cp "$KL" "$T/live.kl"
 
 echo "--- Nothing -> button unmapped ---"
 keys set 0 0 >/dev/null
