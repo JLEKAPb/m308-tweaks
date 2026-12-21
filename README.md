@@ -37,7 +37,7 @@ Dark theme, status bar and Hi-Res changes need a reboot. The CPU profile and the
 
 Built and tested **only** on the Oilsky M308, Android 9, firmware `T04_55_HIFI_2_16_2.8inch_Oilsky_V1.0_20260402`.
 
-The module replaces `SystemUI`, `framework-res` and `MtkSettings` (systemlessly, through Magisk) and also overlays the audio policy and the key layout files. When it is installed, it compares the SHA-256 of the stock `SystemUI`, `framework-res` and `MtkSettings` with known values and aborts with "different firmware" on a mismatch, so it should refuse to install on another firmware. The audio policy and key layout files are not hash-checked.
+The module replaces `SystemUI`, `framework-res`, `MtkSettings` and `MtkLauncher3` (systemlessly, through Magisk) and also overlays the audio policy and the key layout files. When it is installed, it compares the SHA-256 of the stock `SystemUI`, `framework-res` and `MtkSettings` with known values and aborts with "different firmware" on a mismatch, so it should refuse to install on another firmware. The audio policy and key layout files are not hash-checked.
 
 Make a full partition backup before you install anything. Use at your own risk, there is no warranty.
 
