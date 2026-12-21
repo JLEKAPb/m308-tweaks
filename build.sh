@@ -7,7 +7,13 @@ command -v keytool >/dev/null && command -v jarsigner >/dev/null || { echo "JDK 
 [ -f m308-tweaks/assets/m308-tweaks.zip ] || { echo "module zip missing: m308-tweaks/assets/m308-tweaks.zip"; exit 1; }
 VER=$(apktool --version | head -n1 | tr -d '\r')
 sed -i "s/^version: .*/version: $VER/" m308-tweaks/apktool.yml
-# the keystore password comes from the KS_PASS environment variable, or is asked for
+# the keystore password comes from the KS_PASS environment variable, from the file
+# ~/.config/m308-tweaks/keystore-pass (outside the repo, readable only by you), or is asked for
+PASS_FILE=${M308_KS_PASS_FILE:-$HOME/.config/m308-tweaks/keystore-pass}
+if [ -z "${KS_PASS:-}" ] && [ -f "$PASS_FILE" ]; then
+    KS_PASS=$(head -n1 "$PASS_FILE")
+    export KS_PASS
+fi
 if [ -z "${KS_PASS:-}" ]; then
     read -rsp "Keystore password: " KS_PASS < /dev/tty; echo
     export KS_PASS
