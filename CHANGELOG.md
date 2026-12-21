@@ -2,9 +2,6 @@
 
 Module and app versions move together. Dates are 2026.
 
-## 0.32 (December)
-- Buttons: fixed the "(Reboot to apply)" hint that never appeared. The module compared the new layout with the same file, so it always looked unchanged; the layout loaded at boot is now saved and compared instead
-
 ## 0.31 (December)
 - Buttons: the row of a button whose action was changed shows "(Reboot to apply)" until the reboot, like the charge limit status
 
