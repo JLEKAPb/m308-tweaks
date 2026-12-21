@@ -15,27 +15,29 @@ mkdir -p "$T/data" "$T/mod/system/usr/keylayout"
 cp "$module_dir/keys.sh" "$T/mod/"
 cp "$module_dir/system/usr/keylayout/mtk-kpd.kl" "$T/mod/system/usr/keylayout/"
 KL="$T/mod/system/usr/keylayout/mtk-kpd.kl"
-cp "$KL" "$T/live.kl"   # layout in use = the shipped one
-export M308_DATA="$T/data" M308_KL_LIVE="$T/live.kl"
+# on the device the layout in use is the module file itself (bind mount): same file here
+export M308_DATA="$T/data" M308_KL_LIVE="$KL"
 keys() { sh "$T/mod/keys.sh" "$@"; }
 
 echo "--- shipped layout = defaults ---"
+keys start
 check "default status, no reboot needed" "$(keys status)" "108 100 0 0"
 check "Down = play/pause in the shipped layout" "$(grep -c '^key 114 *MEDIA_PLAY_PAUSE' "$KL")" "1"
 check "Up = next in the shipped layout" "$(grep -c '^key 115 *MEDIA_NEXT' "$KL")" "1"
+cp "$KL" "$T/shipped.kl"
 keys start
-check "start leaves the shipped layout as it is" "$(cmp -s "$KL" "$T/live.kl" && echo same)" "same"
+check "start leaves the shipped layout as it is" "$(cmp -s "$KL" "$T/shipped.kl" && echo same)" "same"
 
 echo "--- change the actions ---"
 check "set returns ok" "$(keys set 100 103)" "ok"
 check "Up = play/pause" "$(grep -c '^key 115 *MEDIA_PLAY_PAUSE' "$KL")" "1"
 check "Down = previous" "$(grep -c '^key 114 *MEDIA_PREVIOUS' "$KL")" "1"
 check "status: reboot needed" "$(keys status)" "100 103 1 1"
-cp "$KL" "$T/live.kl"
+keys start   # reboot
 check "status after the reboot" "$(keys status)" "100 103 0 0"
 keys set 100 100 >/dev/null
 check "only the changed button is marked" "$(keys status)" "100 100 0 1"
-cp "$KL" "$T/live.kl"
+keys start   # reboot
 
 echo "--- Nothing -> button unmapped ---"
 keys set 0 0 >/dev/null

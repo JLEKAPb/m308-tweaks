@@ -7,6 +7,8 @@ DATA=${M308_DATA:-/data/adb/m308_tweaks}
 CONF=$DATA/keys.conf
 KL_MOD=${M308_KL_MOD:-$DIR/system/usr/keylayout/mtk-kpd.kl}
 KL_LIVE=${M308_KL_LIVE:-/system/usr/keylayout/mtk-kpd.kl}
+# layout lines of the buttons as they were at boot (what Android has loaded)
+BOOTF=$DATA/kl_boot
 DEFAULT="108 100"
 
 valid() {
@@ -55,17 +57,25 @@ kwrite() {
     rm -f "$tmp"
 }
 
-# "U D": 1 for each button whose layout line in use differs from the configuration (reboot needed)
+# "U D": 1 for each button whose action differs from the layout Android loaded at boot (reboot needed).
+# The layout file in use is the module file itself (bind mount), so it cannot be compared with it:
+# the lines are saved at boot in start().
 kreboot() {
     set -- $CUR
     u=0; d=0
-    [ "$(kline "$KL_LIVE" 115)" = "$(kwant 115 $1)" ] || u=1
-    [ "$(kline "$KL_LIVE" 114)" = "$(kwant 114 $2)" ] || d=1
+    if [ -f "$BOOTF" ]; then
+        [ "$(sed -n 1p "$BOOTF")" = "$(kwant 115 $1)" ] || u=1
+        [ "$(sed -n 2p "$BOOTF")" = "$(kwant 114 $2)" ] || d=1
+    fi
     echo "$u $d"
 }
 
 case "$1" in
-    start) load; kwrite ;;
+    start)
+        load
+        # what is mapped now is what Android has just loaded: remember it before kwrite changes anything
+        mkdir -p "$DATA" && { kline "$KL_LIVE" 115; kline "$KL_LIVE" 114; } > "$BOOTF"
+        kwrite ;;
     status) load; echo "$CUR $(kreboot)" ;;
     set)
         shift
