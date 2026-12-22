@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# keys.sh start | status | set UP DOWN
+# keys.sh start | wake | status | set UP DOWN
 # Each button is mapped in the system key layout (mtk-kpd.kl), so Android handles it itself.
 # The layout is read at boot: a change needs a reboot.
 DIR=$(cd "${0%/*}" && pwd)
@@ -10,6 +10,10 @@ KL_LIVE=${M308_KL_LIVE:-/system/usr/keylayout/mtk-kpd.kl}
 # layout lines of the buttons as they were at boot (what Android has loaded)
 BOOTF=$DATA/kl_boot
 DEFAULT="108 100"
+# The keypad driver turns the buttons off in suspend, except while it thinks a call is ringing (2):
+# then they can wake the player, so they work with the screen off and on battery.
+KPD=${M308_KPD:-/sys/bus/platform/drivers/mtk-kpd/kpd_call_state}
+WAKE_DELAY=${M308_WAKE_DELAY:-30}
 
 valid() {
     [ $# -eq 2 ] || return 1
@@ -70,12 +74,25 @@ kreboot() {
     echo "$u $d"
 }
 
+# keep the buttons able to wake the player
+kwake() {
+    [ -w "$KPD" ] && echo 2 > "$KPD" 2>/dev/null
+}
+
 case "$1" in
+    wake)
+        # again after the boot has finished, in case the system has reset the value
+        n=0
+        while [ "$(getprop sys.boot_completed 2>/dev/null)" != 1 ] && [ $n -lt 120 ]; do sleep 2; n=$((n+1)); done
+        sleep "$WAKE_DELAY"
+        kwake ;;
     start)
         load
         # what is mapped now is what Android has just loaded: remember it before kwrite changes anything
         mkdir -p "$DATA" && { kline "$KL_LIVE" 115; kline "$KL_LIVE" 114; } > "$BOOTF"
-        kwrite ;;
+        kwrite
+        kwake
+        setsid sh "$0" wake </dev/null >/dev/null 2>&1 & ;;
     status) load; echo "$CUR $(kreboot)" ;;
     set)
         shift

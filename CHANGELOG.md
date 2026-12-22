@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.32 (December)
+- Buttons: Up and Down now wake the player, so they work with the screen off and without the USB cable (pause, then play again minutes later)
 - Modem switch: the description says that Bluetooth stays on too, "keep Wi-Fi/Bluetooth"
 
 ## 0.31 (December)

@@ -17,6 +17,13 @@ cp "$module_dir/system/usr/keylayout/mtk-kpd.kl" "$T/mod/system/usr/keylayout/"
 KL="$T/mod/system/usr/keylayout/mtk-kpd.kl"
 # on the device the layout in use is the module file itself (bind mount): same file here
 export M308_DATA="$T/data" M308_KL_LIVE="$KL"
+export M308_KPD="$T/kpd_call_state" M308_WAKE_DELAY=0
+mkdir -p "$T/bin"
+printf '#!/bin/sh\necho 1\n' > "$T/bin/getprop"
+printf '#!/bin/sh\nexit 0\n' > "$T/bin/setsid"   # no background job in the test
+chmod +x "$T/bin/getprop" "$T/bin/setsid"
+export PATH="$T/bin:$PATH"
+echo 1 > "$M308_KPD"
 keys() { sh "$T/mod/keys.sh" "$@"; }
 
 echo "--- shipped layout = defaults ---"
@@ -52,6 +59,16 @@ check "status from an old config" "$(keys status | cut -d' ' -f1-2)" "103 100"
 echo "--- invalid values rejected ---"
 check "bad set rejected" "$(keys set 1 2)" "bad"
 check "old five value set rejected" "$(keys set 108 103 100 0 600)" "bad"
+
+echo "--- buttons wake the player ---"
+echo 1 > "$M308_KPD"
+keys start
+check "start lets the buttons wake the player" "$(cat "$M308_KPD")" "2"
+echo 1 > "$M308_KPD"
+keys wake
+check "set again after the boot" "$(cat "$M308_KPD")" "2"
+M308_KPD="$T/absent" sh "$T/mod/keys.sh" start
+check "no driver file: nothing created" "$([ -e "$T/absent" ] && echo yes || echo no)" "no"
 
 echo ""
 echo "=== keys.sh test results: $PASS passed, $FAIL failed ==="
