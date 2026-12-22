@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## 0.32 (December)
+- Modem switch: the description says that Bluetooth stays on too, "keep Wi-Fi/Bluetooth"
+
 ## 0.31 (December)
 - Status bar switches are named after what they do: "Remove Volume Icon" and "Remove Battery Icon"
 - No grey flash when the Tweaks app opens: its window is black from the first frame
