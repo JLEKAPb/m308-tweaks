@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.31 (December)
+- Status bar switches are named after what they do: "Remove Volume Icon" and "Remove Battery Icon"
 - No grey flash when the Tweaks app opens: its window is black from the first frame
 - New app icon: three faders with copper knobs on a black squircle with a copper outline, the colour of the volume wheel
 - Buttons: the row of a button whose action was changed shows "(Reboot to apply)" until the reboot, like the charge limit status
