@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.32 (December)
+- Home settings of the launcher: new "Icon size" (small, normal, large), "Grid size" (3×3, 3×4, 4×4, 4×5) and "Hide page indicator"
 - Home settings of the launcher: new "Hide app names" switch, no names under the icons on the Home screen and in folders (the app list keeps them). Needs the Settings App switch, which installs the patched launcher
 - Buttons: Up and Down now wake the player, so they work with the screen off and without the USB cable (pause, then play again minutes later)
 - Modem switch: the description says that Bluetooth stays on too, "keep Wi-Fi/Bluetooth"
