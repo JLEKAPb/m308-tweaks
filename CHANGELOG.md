@@ -3,7 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.31 (December)
-- New app icon: three faders with gold knobs on a black squircle with a gold outline
+- New app icon: three faders with copper knobs on a black squircle with a copper outline, the colour of the volume wheel
 - Buttons: the row of a button whose action was changed shows "(Reboot to apply)" until the reboot, like the charge limit status
 - Dark theme: the Home settings screen of the launcher is dark too; it follows the Settings App switch, and the system Settings theme (framework-res) is dark, so the white flash before the screen opens is gone; the Bluetooth app screens that use it are dark too
 
