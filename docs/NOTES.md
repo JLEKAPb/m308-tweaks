@@ -79,6 +79,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - A cloud chat cannot sign the app (no keystore); the owner builds with `./deploy.sh`.
 - The git history was rewritten once (commit authors, session links). The old history is a backup on the owner's computer, `~/m308-tweaks-before-rewrite.git`; do not push it.
 - The "Airplane mode is on" card is switched off in `AirplaneModeCondition.refreshState()` of `MtkSettings.apk` (verified on the player).
+- The "Night Light is on" card is switched off the same way in `NightDisplayCondition.refreshState()` (not verified on the player yet).
 - Also suggested for disabling, not confirmed as done: `com.android.providers.calendar`, `com.android.managedprovisioning`, `com.android.smspush`, `com.android.se`.
 
 ## Open
