@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.32 (December)
+- Tweaks app: Up and Down are two rows of one "Buttons" card instead of two separate blocks
 - Settings: pop-up lists and dialogs are dark, so their text can be read (the Bluetooth codec list was white on white)
 - Settings: the "Airplane mode is on" card at the top of the main screen is gone (part of the Settings App switch)
 - No more "Saved. Reboot to apply." line under the switches; errors are still shown
