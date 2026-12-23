@@ -144,7 +144,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 <script>
 var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', statusbar: 'Status bar', volume: 'Volume panel', shade: 'Quick settings and Notifications', pending: 'Reboot first to finish the update.',
-    settings: 'Settings App', sound: 'Sound', saved: 'Saved. Reboot to apply.',
+    settings: 'Settings App', sound: 'Sound',
     failed: 'Could not save', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     up: 'Up button', down: 'Down button', tap: 'Action',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
@@ -164,7 +164,7 @@ var TEXT = {
     su_denied: 'Root access was denied.', su_denied_steps: 'Open Magisk, go to the Superuser tab, tap + and add Tweaks. Then come back here and tap the button below.',
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', statusbar: 'Статус-бар', volume: 'Панель громкости', shade: 'Шторка и уведомления', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
-    settings: 'Приложение «Настройки»', sound: 'Звук', saved: 'Сохранено. Нужна перезагрузка.',
+    settings: 'Приложение «Настройки»', sound: 'Звук',
     failed: 'Не удалось сохранить', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
     up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', tap: 'Действие',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
@@ -343,7 +343,7 @@ each('[data-g]', function (row) {
     var g = row.getAttribute('data-g'), v = sys[g];
     if (v !== '0' && v !== '1') return;
     var ok = run('tweaks', 'set ' + g + ' ' + (v === '1' ? '0' : '1')) === 'ok';
-    sysmsg = ok ? 'saved' : 'failed';
+    sysmsg = ok ? '' : 'failed';
     loadSystem(); render();
   };
 });
@@ -357,7 +357,7 @@ each('[data-g="modem"]', function (row) {
     var v = sys.modem;
     if (v !== '0' && v !== '1') return;
     var ok = run('modem', 'set ' + (v === '1' ? 'on' : 'off')) === 'ok';
-    sysmsg = ok ? 'saved' : 'failed';
+    sysmsg = ok ? '' : 'failed';
     loadSystem(); render();
   };
 });
