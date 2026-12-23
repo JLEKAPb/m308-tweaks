@@ -91,6 +91,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   <div class="card">
     <div class="row" data-k="0"><div><span data-t="up"></span><span class="klive" style="font-size:13px;color:#888"></span></div><div class="val"></div></div>
     <div class="row" data-k="1"><div><span data-t="down"></span><span class="klive" style="font-size:13px;color:#888"></span></div><div class="val"></div></div>
+    <div class="row" id="volrow"><div><span data-t="wheel"></span><span id="vollive" style="font-size:13px;color:#888"></span></div><div class="val" id="volval"></div></div>
   </div>
   <div class="hint" id="keymsg"></div>
 </div>
@@ -143,7 +144,7 @@ var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', statusbar: 'Status bar', volume: 'Volume panel', shade: 'Quick settings and Notifications', pending: 'Reboot first to finish the update.',
     settings: 'Settings App', sound: 'Sound',
     failed: 'Could not save', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
-    up: 'UP Button', down: 'Down Button',
+    up: 'UP Button', down: 'Down Button', wheel: 'Volume Wheel', vol_low: 'Low', vol_medium: 'Medium', vol_max: 'Max',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
     p_bat: 'Max battery', p_bat_d: 'powersave — lowest frequency',
@@ -163,7 +164,7 @@ var TEXT = {
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', statusbar: 'Статус-бар', volume: 'Панель громкости', shade: 'Шторка и уведомления', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     settings: 'Приложение «Настройки»', sound: 'Звук',
     failed: 'Не удалось сохранить', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
-    up: 'Кнопка «вверх»', down: 'Кнопка «вниз»',
+    up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Крутилка громкости', vol_low: 'Малый шаг', vol_medium: 'Средний шаг', vol_max: 'Большой шаг',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',
     p_bat: 'Максимум батареи', p_bat_d: 'powersave — минимальная частота',
@@ -188,6 +189,7 @@ var lang = 'en', keys = DEFAULT.slice(), keyPending = ['0', '0'], sys = {}, keym
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
 var APP_MOD = '0.32';
 var chg = { limit: 'off', state: '' };
+var vol = { mode: 'medium', pending: false }, VOLS = ['low', 'medium', 'max'];
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
 var SIZES = [100, 125, 150], sizeI = 1;
@@ -216,6 +218,11 @@ function loadCharge() {
   chg.limit = r[0] && r[0] !== 'off' && /^[0-9]+$/.test(r[0]) ? r[0] : 'off';
   chg.state = r[1] || '';
 }
+function loadVolume() {
+  var r = run('volume', 'status').split(/\s+/);
+  vol.mode = VOLS.indexOf(r[0]) < 0 ? 'medium' : r[0];
+  vol.pending = r[1] === '1';
+}
 function chgLabel(v) { return v === 'off' ? t('chgoff') : v + '%'; }
 function animLabel() { return ANIM_KEY[anim] ? t(ANIM_KEY[anim]) : anim + '\u00d7'; }
 function loadAnim() {
@@ -241,6 +248,8 @@ function render() {
     var m = row.getAttribute('data-m');
     row.querySelector('.radio').className = m === pow.preset ? 'radio on' : 'radio';
   });
+  el('volval').textContent = t('vol_' + vol.mode);
+  el('vollive').textContent = vol.pending ? ' (' + t('keyreboot') + ')' : '';
   el('animval').textContent = animLabel();
   el('chgval').textContent = chgLabel(chg.limit);
   var cst = chg.limit === 'off' ? '' : chg.state === 'stopped' ? t('chg_stopped') : chg.state === 'held' ? t('chg_held') : '';
@@ -321,7 +330,7 @@ function savePower(mode) {
 function showAll() {
   each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
   stopHold();
-  loadSystem(); loadAnim(); loadCharge(); loadKeys();
+  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadVolume();
   pow.applied = false; loadPower();
   render();
   window.scrollTo(0, 0);
@@ -376,6 +385,22 @@ each('[data-k]', function (row) {
     el('shade').style.display = 'flex';
   };
 });
+el('volrow').onclick = function () {
+  var menu = el('menu');
+  menu.textContent = '';
+  VOLS.forEach(function (v) {
+    var o = document.createElement('div');
+    o.className = v === vol.mode ? 'opt on' : 'opt';
+    o.textContent = t('vol_' + v);
+    o.onclick = function () {
+      el('shade').style.display = 'none';
+      keymsg = run('volume', 'set ' + v) === 'ok' ? '' : 'failed';
+      loadVolume(); render();
+    };
+    menu.appendChild(o);
+  });
+  el('shade').style.display = 'flex';
+};
 el('chgrow').onclick = function () {
   var menu = el('menu');
   menu.textContent = '';

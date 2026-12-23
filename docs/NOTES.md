@@ -57,6 +57,9 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - Disabled by the owner with `pm disable-user`: `com.mediatek.engineermode`, `com.teksun.factorytest`, `com.baidu.map.location`, `com.android.emergency`.
 - Keep `android.process.media` (music scan), WebView (the Tweaks app) and `com.mediatek.schpwronoff` (scheduled power off).
 
+- Volume wheel step: `volume.sh` changes `ro.config.media_vol_steps` in `post-fs-data` (low = stock x2, max = stock / 2, medium = untouched; stock is 15 if the firmware does not set it). Saved `volume_music*` values in `settings_system.xml` are only ever scaled down, so a switch cannot make the player louder. Not verified on the player yet: that the firmware honours the property (`dumpsys audio`, STREAM_MUSIC "Max"), and whether the headphone volume warning shows up earlier on low.
+- Disabling the module (the recovery file) while on low skips that scaling: the volume can come out at maximum, turn it down before playing.
+
 ## Decisions of the owner
 
 - Releases: tag `v0.NN-alpha`, title "0.NN alpha". 0.31 is the last release, 0.32 is in progress and not released.
