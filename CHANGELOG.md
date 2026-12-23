@@ -10,6 +10,7 @@ Module and app versions move together. Dates are 2026.
 - No more "Saved. Reboot to apply." line under the switches; errors are still shown
 - Home settings of the launcher: new "Icon size" (small, normal, large), "Grid size" (3×3, 3×4, 4×4, 4×5) and "Hide page indicator"
 - Home settings of the launcher: "Notification dots" is hidden, "Hide page indicator" sits under "Hide app names"
+- Launcher: with "Hide page indicator" on, the icon grid uses the freed space and sits a bit lower
 - Home settings of the launcher: new "Hide app names" switch, no names under the icons on the Home screen and in folders (the app list keeps them). Needs the Settings App switch, which installs the patched launcher
 - Buttons: Up and Down now wake the player, so they work with the screen off and without the USB cable (pause, then play again minutes later)
 - Modem switch: the description says that Bluetooth stays on too, "keep Wi-Fi/Bluetooth"
