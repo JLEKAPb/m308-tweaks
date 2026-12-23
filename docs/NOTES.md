@@ -57,6 +57,28 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - Disabled by the owner with `pm disable-user`: `com.mediatek.engineermode`, `com.teksun.factorytest`, `com.baidu.map.location`, `com.android.emergency`.
 - Keep `android.process.media` (music scan), WebView (the Tweaks app) and `com.mediatek.schpwronoff` (scheduled power off).
 
+## Decisions of the owner
+
+- Releases: tag `v0.NN-alpha`, title "0.NN alpha". 0.31 is the last release, 0.32 is in progress and not released.
+- App icon: three faders with copper knobs (the colour of the volume wheel) on a black squircle with a copper outline. PNG files only in `res/mipmap-*`, the generator script is not kept.
+- Panel labels: "Remove Volume Icon", "Remove Battery Icon". No "Saved. Reboot to apply." message.
+- The button "hold" action was removed on purpose (0.30), do not bring it back.
+- The player is used for music (Poweramp); battery life matters most.
+- Wi-Fi and Bluetooth stay on when the cell radio is switched off.
+
+## Launcher (Home settings)
+
+- Added switches and lists: "Hide app names", "Icon size", "Grid size", "Hide page indicator"; "Notification dots" is hidden.
+- The changes are smali inside `MtkLauncher3.apk`. Look for `m308` in `SettingsActivity`, `BubbleTextView`, `InvariantDeviceProfile`, `DeviceProfile`, `PageIndicatorDots`.
+- Icon size is applied after the grid fit in `DeviceProfile`, otherwise the fit cancels it.
+
+## Other
+
+- A cloud chat cannot sign the app (no keystore); the owner builds with `./deploy.sh`.
+- The git history was rewritten once (commit authors, session links). The old history is a backup on the owner's computer, `~/m308-tweaks-before-rewrite.git`; do not push it.
+- The "Airplane mode is on" card is switched off in `AirplaneModeCondition.refreshState()` of `MtkSettings.apk` (verified on the player).
+- Also suggested for disabling, not confirmed as done: `com.android.providers.calendar`, `com.android.managedprovisioning`, `com.android.smspush`, `com.android.se`.
+
 ## Open
 
 - The cause of the idle battery drain overnight is not found yet.
