@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.32 (December)
+- Settings: pop-up lists and dialogs are dark, so their text can be read (the Bluetooth codec list was white on white)
 - Settings: the "Airplane mode is on" card at the top of the main screen is gone (part of the Settings App switch)
 - No more "Saved. Reboot to apply." line under the switches; errors are still shown
 - Home settings of the launcher: new "Icon size" (small, normal, large), "Grid size" (3×3, 3×4, 4×4, 4×5) and "Hide page indicator"
