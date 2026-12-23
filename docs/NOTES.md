@@ -1,0 +1,55 @@
+# Developer notes
+
+Context for whoever continues the work (a new chat with an assistant, too). Read this first, then `README.md` and `CHANGELOG.md`.
+
+## Working rules
+
+- The owner writes in Russian; answer in Russian.
+- Every command for the owner must be complete and ready to paste. The player is reachable only through commands run on the owner's computer (Omarchy Linux, project in `~/Downloads/m308-tweaks-app`).
+- When output is needed, the command writes it to a txt file in `~/Downloads`, filtered down to the lines that are really needed.
+- Do not bump the version for every fix. Collect fixes in one version; bump and release only when the owner asks. Do not suggest releases.
+- Work directly in `master`, no pull requests.
+- Commits are authored as `JLEKAPb <JLEKAPb@users.noreply.github.com>`. No session links in commit messages.
+- `tweaks.keystore` and its password never go into the repository.
+- State what was verified on the player and what was not.
+
+## Device
+
+- Oilsky M308, MT6750, Android 9 (SDK 28), Magisk root, display 480x640 with density 220.
+- Firmware `T04_55_HIFI_2_16_2.8inch_Oilsky_V1.0_20260402`; the maker no longer updates it.
+- adb serial `0123456789ABCDEF`, always use `adb -s`.
+- A partition backup exists.
+- Recovery: `adb shell su -c "touch /data/adb/modules/m308_tweaks/disable"`, then reboot.
+
+## Build and install
+
+`./deploy.sh` runs `check.sh`, packs `module/` into the app, builds and signs `out/tweaks.apk` and installs it. A changed module of the same version is installed like this:
+
+```bash
+adb -s 0123456789ABCDEF push m308-tweaks/assets/m308-tweaks.zip /data/local/tmp/m308-tweaks.zip
+adb -s 0123456789ABCDEF shell "su -c 'magisk --install-module /data/local/tmp/m308-tweaks.zip'"
+adb -s 0123456789ABCDEF reboot
+```
+
+The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html` and `CHANGELOG.md`.
+
+## Patching system APKs
+
+- Android 9 verifies only the digest of `AndroidManifest.xml` of a system app. Keep every other stock entry byte-identical and replace only what changed (`classes.dex`, `resources.arsc`, a `res/` file) with `tools/apk_swap.py`.
+- Code: `apktool d -r` on the APK in `module/parts/`, edit the smali, `apktool b`, take `classes.dex` out of the result. There is no separate source tree for the patches, the APKs in `module/parts/` are the current state.
+- After every change of an APK, update its line in `module/customize.sh`: `check FILE STOCK NEW OLD...`. The previous hash stays in the OLD list, or the module refuses to install over itself.
+- `SystemUI` variants are assembled from `module/chunks/` according to `ui.list` (see `tweaks.sh`). The scripts that generated the chunks are not in the repository.
+- The "Settings App" switch moves Settings, its search (`SettingsIntelligence`) and the launcher together; `framework-res` follows "Quick settings and Notifications".
+
+## Findings
+
+- Buttons with the screen off: the keypad driver disables keys in suspend unless `/sys/bus/platform/drivers/mtk-kpd/kpd_call_state` is 2 (`keys.sh`). Tests with the USB cable connected hide the problem, because the player does not sleep.
+- RAM is not a problem: about 0.8 of 1.8 GB used, swap untouched.
+- Stopping `vendor.ril-proxy` frees no measurable RAM and makes `com.android.phone` work more. Keep it.
+- Disabling `com.android.phone` is not tested and considered risky.
+- Disabled by the owner with `pm disable-user`: `com.mediatek.engineermode`, `com.teksun.factorytest`, `com.baidu.map.location`, `com.android.emergency`.
+- Keep `android.process.media` (music scan), WebView (the Tweaks app) and `com.mediatek.schpwronoff` (scheduled power off).
+
+## Open
+
+- The cause of the idle battery drain overnight is not found yet.
