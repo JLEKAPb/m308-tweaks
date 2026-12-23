@@ -13,6 +13,13 @@ Context for whoever continues the work (a new chat with an assistant, too). Read
 - `tweaks.keystore` and its password never go into the repository.
 - State what was verified on the player and what was not.
 
+## Keeping the repository safe
+
+- Before any change: clone fresh or `git pull --ff-only`, then read this file again.
+- Before pushing: `git pull --rebase`. If the push is rejected or an APK conflicts, stop and tell the owner; never force-push. APKs cannot be merged: redo the patch on top of the newer APK.
+- Look at `git status` and `git diff --stat` before committing, commit only files of the current task.
+- At the end of a task, add what was learned to this file and `CHANGELOG.md`.
+
 ## Device
 
 - Oilsky M308, MT6750, Android 9 (SDK 28), Magisk root, display 480x640 with density 220.
