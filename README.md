@@ -18,7 +18,7 @@ A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750)
 | **Dark theme** | One switch: dark Settings app, volume panel, quick settings and notifications |
 | **Status bar** | Hide the volume icon, hide the battery icon (the percentage stays), center the clock |
 | **Sound** | Hi-Res Output for AUX in Poweramp (32 bit, 192 kHz) |
-| **Animations** | Default, Fast or Off |
+| **Animations** | Default, Fast or Fastest (no animations) |
 | **Home screen** | In the launcher's Home settings: hide app names (Home screen and folders), icon size, grid size, hide the page indicator. Works with the dark theme on or off |
 | **Buttons** | Set the action of the hardware Up and Down buttons (next, previous, play / pause, screen on/off). Android handles them itself, and the module lets them wake the player, so they also work with the screen off (a press in a pocket wakes it too). "Volume Wheel Speed": one click of the wheel moves 1 (Default), 2 (Faster) or 4 (Fastest) of the 100 volume steps; this one applies at once |
 | **Battery** | Charge limit (Off, 60, 70, 80, 85 or 90 %): pauses charging at the chosen level and resumes 5 % below it. Resumes by itself if the cable is unplugged. MediaTek only |

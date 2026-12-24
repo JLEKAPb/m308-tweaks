@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
+- Animation speed: "Off" is now called "Fastest" (it still switches the animations off)
 - Launcher: the Home settings features ("Hide app names", "Icon size", "Grid size", "Hide page indicator") work with the dark theme off too; the theme only makes that screen dark or light
 - Dark theme: one "Enable Dark Theme" switch instead of three; it switches the Settings app, the volume panel, quick settings and notifications together. It shows "off" after an update if only some of them were on
 
