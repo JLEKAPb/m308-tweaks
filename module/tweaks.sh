@@ -6,7 +6,7 @@ UI=system/priv-app/MtkSystemUI/MtkSystemUI.apk
 RES=system/framework/framework-res.apk
 SET=system/priv-app/MtkSettings/MtkSettings.apk
 SETI=system/priv-app/SettingsIntelligence/SettingsIntelligence.apk   # the search screen of Settings
-LAUNCH=system/priv-app/MtkLauncher3/MtkLauncher3.apk   # the launcher: Home settings screen
+LAUNCH=system/priv-app/MtkLauncher3/MtkLauncher3.apk   # the launcher: Home settings, always installed
 HIRES="system/vendor/etc/audio_policy.conf system/vendor/etc/audio_policy_configuration.xml"
 
 # BITS = bat aud clk volume shade (bat/aud: 1 = icon hidden, clk: 1 = clock centered), e.g. 10111; SystemUI.apk is assembled from chunks
@@ -36,6 +36,19 @@ move() {
     if [ -f "$from" ]; then mkdir -p "${to%/*}" && mv -f "$from" "$to"; else [ -f "$to" ]; fi
 }
 
+# The patched launcher is always installed, its Home settings features do not depend on the theme.
+# 1 = dark Home settings screen (parts/$LAUNCH), 0 = light (parts/launcher_light.apk).
+# A new file is renamed over the old one: the file mounted on the running system is never written to.
+launcher() {
+    src=$DIR/parts/launcher_light.apk
+    [ "$1" = 1 ] && src=$DIR/parts/$LAUNCH
+    tmp=$DIR/parts/launcher.tmp
+    mkdir -p "$DIR/${LAUNCH%/*}" && cp "$src" "$tmp" || return 1
+    chmod 0644 "$tmp"
+    chcon u:object_r:system_file:s0 "$tmp" 2>/dev/null
+    mv -f "$tmp" "$DIR/$LAUNCH"
+}
+
 bits() { b=$(cat "$DIR/ui.state" 2>/dev/null); case "$b" in [01][01][01][01][01]) echo "$b" ;; *) echo 00000 ;; esac; }
 on() { if [ -f "$DIR/$1" ]; then echo 1; else echo 0; fi; }
 
@@ -55,16 +68,18 @@ case "$1" in
             bat) build "$3$A$C$V$Q" || { echo bad; exit 1; } ;;
             aud) build "$B$3$C$V$Q" || { echo bad; exit 1; } ;;
             clk) build "$B$A$3$V$Q" || { echo bad; exit 1; } ;;
-            theme) build "$B$A$C$3$3" && move $RES "$3" && move $SET "$3" && move $SETI "$3" && move $LAUNCH "$3" || { echo bad; exit 1; } ;;
+            theme) build "$B$A$C$3$3" && move $RES "$3" && move $SET "$3" && move $SETI "$3" && launcher "$3" || { echo bad; exit 1; } ;;
             volume) build "$B$A$C$3$Q" || { echo bad; exit 1; } ;;
             shade) build "$B$A$C$V$3" && move $RES "$3" || { echo bad; exit 1; } ;;
-            settings) move $SET "$3" && move $SETI "$3" && move $LAUNCH "$3" || { echo bad; exit 1; } ;;
+            settings) move $SET "$3" && move $SETI "$3" && launcher "$3" || { echo bad; exit 1; } ;;
             hires) for f in $HIRES; do move $f "$3" || { echo bad; exit 1; }; done ;;
             *) echo bad; exit 1 ;;
         esac
         echo ok ;;
     build)
         case "$2" in [01][01][01][01][01]) build "$2" || exit 1 ;; *) exit 1 ;; esac ;;
+    launcher)
+        case "$2" in 0|1) launcher "$2" || exit 1 ;; *) exit 1 ;; esac ;;
     lang)
         data=${M308_DATA:-/data/adb/m308_tweaks}
         case "$2" in

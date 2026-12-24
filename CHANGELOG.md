@@ -3,7 +3,8 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
-- Dark theme: one "Enable Dark Theme" switch instead of three; it switches the Settings app (with the launcher), the volume panel, quick settings and notifications together. It shows "off" after an update if only some of them were on
+- Launcher: the Home settings features ("Hide app names", "Icon size", "Grid size", "Hide page indicator") work with the dark theme off too; the theme only makes that screen dark or light
+- Dark theme: one "Enable Dark Theme" switch instead of three; it switches the Settings app, the volume panel, quick settings and notifications together. It shows "off" after an update if only some of them were on
 
 ## 0.32 (December)
 - Releases are now published as beta builds

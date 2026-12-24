@@ -127,18 +127,20 @@ else
     fail "Set settings=1 (got: $result)"
 fi
 
-# Test 9b: settings=1 moves the Settings app and its search screen together, settings=0 moves them back
+# Test 9b: settings moves the Settings app and its search screen together; the launcher stays, only its variant changes
 S=$TEST_DIR/module/system/priv-app/MtkSettings/MtkSettings.apk
 I=$TEST_DIR/module/system/priv-app/SettingsIntelligence/SettingsIntelligence.apk
 L=$TEST_DIR/module/system/priv-app/MtkLauncher3/MtkLauncher3.apk
-if [ -f "$S" ] && [ -f "$I" ] && [ -f "$L" ]; then
-    pass "settings=1 enables MtkSettings, SettingsIntelligence and the launcher"
+DARK=$TEST_DIR/module/parts/system/priv-app/MtkLauncher3/MtkLauncher3.apk
+LIGHT=$TEST_DIR/module/parts/launcher_light.apk
+if [ -f "$S" ] && [ -f "$I" ] && cmp -s "$L" "$DARK"; then
+    pass "settings=1 enables Settings, its search and the dark launcher"
 else
-    fail "settings=1 did not move both APKs"
+    fail "settings=1"
 fi
 result=$(run_tweaks set settings 0)
-if [ "$result" = "ok" ] && [ ! -f "$S" ] && [ ! -f "$I" ] && [ ! -f "$L" ] && [ -f "$TEST_DIR/module/parts/${S#$TEST_DIR/module/}" ] && [ -f "$TEST_DIR/module/parts/${I#$TEST_DIR/module/}" ] && [ -f "$TEST_DIR/module/parts/${L#$TEST_DIR/module/}" ]; then
-    pass "settings=0 moves both APKs back to parts/"
+if [ "$result" = "ok" ] && [ ! -f "$S" ] && [ ! -f "$I" ] && cmp -s "$L" "$LIGHT" && [ -f "$DARK" ]; then
+    pass "settings=0 moves Settings back and keeps the light launcher installed"
 else
     fail "settings=0 (got: $result)"
 fi
@@ -149,8 +151,8 @@ for v in 0 1; do
     result=$(run_tweaks set theme $v)
     st=$(run_tweaks status)
     n=0
-    for f in "$S" "$I" "$L" "$TEST_DIR/module/system/framework/framework-res.apk"; do [ -f "$f" ] && n=$((n+1)); done
-    if [ "$result" = ok ] && [ $n = $((v*4)) ] && echo "$st" | grep -q "theme=$v bat=0 aud=1 clk=1 volume=$v shade=$v settings=$v"; then
+    for f in "$S" "$I" "$TEST_DIR/module/system/framework/framework-res.apk"; do [ -f "$f" ] && n=$((n+1)); done
+    if [ "$result" = ok ] && [ $n = $((v*3)) ] && { if [ $v = 1 ]; then cmp -s "$L" "$DARK"; else cmp -s "$L" "$LIGHT"; fi; } && echo "$st" | grep -q "theme=$v bat=0 aud=1 clk=1 volume=$v shade=$v settings=$v"; then
         pass "theme=$v switches all parts"
     else
         fail "theme=$v (result: $result, files: $n, status: $st)"
