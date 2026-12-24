@@ -47,6 +47,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - After every change of an APK, update its line in `module/customize.sh`: `check FILE STOCK NEW OLD...`. The previous hash stays in the OLD list, or the module refuses to install over itself.
 - `SystemUI` variants are assembled from `module/chunks/` according to `ui.list` (see `tweaks.sh`). The scripts that generated the chunks are not in the repository.
 - Volume slider lag: the vendor `VolumeDialogImpl.updateVolumeRowSliderH` called `SeekBar.setProgress(p, true)`; the restarted animation fell behind fast changes (confirmed on the player: animation speed Off removes the lag). Now `setProgress(p)`, a 6 byte in-place edit of the stored `classes.dex` in chunk `c00` plus its checksums and the zip CRC in the variant chunks; previous variant hashes are in `ui.legacy`.
+- The app has one "Enable Dark Theme" switch (`tweaks.sh set theme`). It moves what the old three did, so the launcher features and the removed Settings cards also depend on it. `set settings|volume|shade` still work.
 - The "Settings App" switch moves Settings, its search (`SettingsIntelligence`) and the launcher together; `framework-res` follows "Quick settings and Notifications".
 
 ## Findings

@@ -65,9 +65,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 <div class="page" id="system">
   <h2 data-t="theme"></h2>
   <div class="card">
-    <div class="row" data-g="settings"><div data-t="settings"></div><div class="sw na"></div></div>
-    <div class="row" data-g="volume"><div data-t="volume"></div><div class="sw na"></div></div>
-    <div class="row" data-g="shade"><div data-t="shade"></div><div class="sw na"></div></div>
+    <div class="row" data-g="theme"><div data-t="theme_on"></div><div class="sw na"></div></div>
   </div>
   <h2 data-t="sbar"></h2>
   <div class="card">
@@ -141,8 +139,8 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 <div id="shade"><div id="menu"></div></div>
 <script>
 var TEXT = {
-  en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', statusbar: 'Status bar', volume: 'Volume panel', shade: 'Quick settings and Notifications', pending: 'Reboot first to finish the update.',
-    settings: 'Settings App', sound: 'Sound',
+  en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
+    sound: 'Sound',
     failed: 'Could not save', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
@@ -161,8 +159,8 @@ var TEXT = {
     su_none: 'Module is not installed.', su_old: 'Module version differs from the app.', su_noroot: 'No root access. Allow it in Magisk and retry.',
     su_denied: 'Root access was denied.', su_denied_steps: 'Open Magisk, go to the Superuser tab, tap + and add Tweaks. Then come back here and tap the button below.',
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
-  ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', statusbar: 'Статус-бар', volume: 'Панель громкости', shade: 'Шторка и уведомления', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
-    settings: 'Приложение «Настройки»', sound: 'Звук',
+  ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', theme_on: 'Включить тёмную тему', statusbar: 'Статус-бар', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
+    sound: 'Звук',
     failed: 'Не удалось сохранить', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
     up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',

@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# tweaks.sh status | set bat|aud|clk|volume|shade|settings|hires 0|1 | build BITS | lang [en|ru] | reboot
+# tweaks.sh status | set bat|aud|clk|theme|volume|shade|settings|hires 0|1 | build BITS | lang [en|ru] | reboot
 case "$0" in */*) d=${0%/*} ;; *) d=. ;; esac
 DIR=$(cd "$d" && pwd) || exit 1
 UI=system/priv-app/MtkSystemUI/MtkSystemUI.apk
@@ -44,7 +44,9 @@ case "$1" in
         # one line only: the WebUI app hands the page just the last line of output
         p=0; if [ -f "$DIR/update" ]; then p=1; fi
         b=$(bits); r=${b#?}; r2=${b#??}; r3=${b#???}
-        echo "api=7 pending=$p bat=${b%????} aud=${r%???} clk=${r2%??} volume=${r3%?} shade=${b#????} settings=$(on $SET) hires=$(on ${HIRES%% *})" ;;
+        # the app has one dark theme switch: on only when all of its parts are on
+        t=0; if [ "${r3%?}" = 1 ] && [ "${b#????}" = 1 ] && [ "$(on $SET)" = 1 ]; then t=1; fi
+        echo "api=7 pending=$p theme=$t bat=${b%????} aud=${r%???} clk=${r2%??} volume=${r3%?} shade=${b#????} settings=$(on $SET) hires=$(on ${HIRES%% *})" ;;
     set)
         case "$3" in 0|1) ;; *) echo bad; exit 1 ;; esac
         b=$(bits); r=${b#?}; r2=${b#??}; r3=${b#???}
@@ -53,6 +55,7 @@ case "$1" in
             bat) build "$3$A$C$V$Q" || { echo bad; exit 1; } ;;
             aud) build "$B$3$C$V$Q" || { echo bad; exit 1; } ;;
             clk) build "$B$A$3$V$Q" || { echo bad; exit 1; } ;;
+            theme) build "$B$A$C$3$3" && move $RES "$3" && move $SET "$3" && move $SETI "$3" && move $LAUNCH "$3" || { echo bad; exit 1; } ;;
             volume) build "$B$A$C$3$Q" || { echo bad; exit 1; } ;;
             shade) build "$B$A$C$V$3" && move $RES "$3" || { echo bad; exit 1; } ;;
             settings) move $SET "$3" && move $SETI "$3" && move $LAUNCH "$3" || { echo bad; exit 1; } ;;

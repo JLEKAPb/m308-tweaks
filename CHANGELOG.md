@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## Unreleased
+- Dark theme: one "Enable Dark Theme" switch instead of three; it switches the Settings app (with the launcher), the volume panel, quick settings and notifications together. It shows "off" after an update if only some of them were on
+
 ## 0.32 (December)
 - Releases are now published as beta builds
 - Labels: "Up Button", "Volume Wheel Speed", "Disable modem (keep Wi-Fi/Bluetooth)"

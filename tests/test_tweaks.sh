@@ -144,6 +144,21 @@ else
 fi
 run_tweaks set settings 1 >/dev/null
 
+# Test 9c: the single dark theme switch moves every part together and leaves the status bar choices alone
+for v in 0 1; do
+    result=$(run_tweaks set theme $v)
+    st=$(run_tweaks status)
+    n=0
+    for f in "$S" "$I" "$L" "$TEST_DIR/module/system/framework/framework-res.apk"; do [ -f "$f" ] && n=$((n+1)); done
+    if [ "$result" = ok ] && [ $n = $((v*4)) ] && echo "$st" | grep -q "theme=$v bat=0 aud=1 clk=1 volume=$v shade=$v settings=$v"; then
+        pass "theme=$v switches all parts"
+    else
+        fail "theme=$v (result: $result, files: $n, status: $st)"
+    fi
+done
+run_tweaks set volume 0 >/dev/null
+if run_tweaks status | grep -q "theme=0 "; then pass "a partly dark setup shows the switch off"; else fail "partly dark setup shows theme on"; fi
+
 # Test 10: Set hires=1
 echo "--- Test: Set hires=1 ---"
 result=$(run_tweaks set hires 1)
