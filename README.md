@@ -2,7 +2,7 @@
 
 [Русская версия](README.ru.md)
 
-> **Alpha.** The app is still raw: expect rough edges and changes between versions. Releases are published as alpha builds.
+> **Beta.** Expect rough edges and changes between versions. Releases are published as beta builds.
 
 ![Android 9](https://img.shields.io/badge/Android-9-3ddc84) ![Magisk](https://img.shields.io/badge/Magisk-required-00af9c) ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -20,7 +20,7 @@ A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750)
 | **Sound** | Hi-Res Output for AUX in Poweramp (32 bit, 192 kHz) |
 | **Animations** | Default, Fast or Off |
 | **Home screen** | In the launcher's Home settings: hide app names (Home screen and folders), icon size, grid size, hide the page indicator. Comes with the Settings App switch |
-| **Buttons** | Set the action of the hardware Up and Down buttons (next, previous, play / pause, screen on/off). Android handles them itself, and the module lets them wake the player, so they also work with the screen off (a press in a pocket wakes it too). "Volume Wheel": one click of the wheel moves 1 (Default), 2 (Faster) or 4 (Fastest) of the 100 volume steps; this one applies at once |
+| **Buttons** | Set the action of the hardware Up and Down buttons (next, previous, play / pause, screen on/off). Android handles them itself, and the module lets them wake the player, so they also work with the screen off (a press in a pocket wakes it too). "Volume Wheel Speed": one click of the wheel moves 1 (Default), 2 (Faster) or 4 (Fastest) of the 100 volume steps; this one applies at once |
 | **Battery** | Charge limit (Off, 60, 70, 80, 85 or 90 %): pauses charging at the chosen level and resumes 5 % below it. Resumes by itself if the cable is unplugged. MediaTek only |
 | **CPU power profile** | Max battery (big cores off, little cores at the lowest frequency, also with the screen off), Default, Max performance. Applies instantly |
 | **Quick settings tile** | "CPU profile" tile that cycles the three CPU profiles with one tap |
