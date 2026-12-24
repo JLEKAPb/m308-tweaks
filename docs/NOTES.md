@@ -82,6 +82,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - "Normal" is 82% of stock: stock already nearly fills a 4x4 cell, so "Large" could not look bigger.
 - After a Home settings change the launcher calls `startActivity` and kills itself; an alarm was delayed 5 s and threw the user out of the reopened screen.
 - There is no hotseat (size 0): the bottom icons are the last grid row. With "Hide page indicator" the grid also takes the 24dp drag handle space (`updateWorkspacePadding`).
+- Stock here never wrapped legacy icons, so the icon shape skipped them. `graphics/M308Shape` (handwritten smali) wraps them when a shape is chosen; the icon DB version was bumped to 0x170000 to rebuild cached icons.
 
 ## Other
 
