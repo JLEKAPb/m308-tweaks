@@ -22,6 +22,8 @@
 
 #define NAME "m308-wheel"
 #define MAXDEV 32
+#define WHEEL_UP 163   /* KEY_NEXTSONG */
+#define WHEEL_DOWN 165 /* KEY_PREVIOUSSONG */
 
 /* the layout of the kernel's struct input_event; the one in the headers breaks with a 64 bit time_t */
 struct ev {
@@ -69,7 +71,7 @@ static int has(const unsigned char *bits, int code)
 int main(int argc, char **argv)
 {
     struct pollfd p[MAXDEV];
-    int up[MAXDEV], down[MAXDEV], n = 0, i, k, out, null, steps;
+    int n = 0, i, k, out, null, steps;
     pid_t pid;
     FILE *f;
 
@@ -79,7 +81,7 @@ int main(int argc, char **argv)
     for (i = 0; i < MAXDEV; i++) {
         char path[32], name[80] = "";
         unsigned char bits[KEY_MAX / 8 + 1] = { 0 };
-        int fd, kpd;
+        int fd;
 
         snprintf(path, sizeof path, "/dev/input/event%d", i);
         fd = open(path, O_RDONLY | O_CLOEXEC);
@@ -87,15 +89,12 @@ int main(int argc, char **argv)
             continue;
         ioctl(fd, EVIOCGNAME(sizeof name - 1), name);
         ioctl(fd, EVIOCGBIT(EV_KEY, sizeof bits), bits);
-        /* on the keypad the wheel is 163/165 (see mtk-kpd.kl), its 115/114 are the Up and Down buttons */
-        kpd = !strcmp(name, "mtk-kpd");
-        up[n] = kpd ? 163 : KEY_VOLUMEUP;
-        down[n] = kpd ? 165 : KEY_VOLUMEDOWN;
-        if (!strcmp(name, NAME) || (!has(bits, up[n]) && !has(bits, down[n]))) {
+        /* the wheel is a device of its own ("odm:rotary@0") that sends 163 / 165; nothing else is touched */
+        if (!strstr(name, "rotary") || (!has(bits, WHEEL_UP) && !has(bits, WHEEL_DOWN))) {
             close(fd);
             continue;
         }
-        printf("watching %s (%s) %d/%d\n", path, name, up[n], down[n]);
+        printf("watching %s (%s) %d/%d\n", path, name, WHEEL_UP, WHEEL_DOWN);
         p[n].fd = fd;
         p[n].events = POLLIN;
         n++;
@@ -149,9 +148,9 @@ int main(int argc, char **argv)
                 int s, code;
                 if (e[k].type != EV_KEY || e[k].value != 1)
                     continue;
-                if (e[k].code == up[i])
+                if (e[k].code == WHEEL_UP)
                     code = KEY_VOLUMEUP;
-                else if (e[k].code == down[i])
+                else if (e[k].code == WHEEL_DOWN)
                     code = KEY_VOLUMEDOWN;
                 else
                     continue;

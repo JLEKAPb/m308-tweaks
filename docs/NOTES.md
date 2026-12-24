@@ -58,7 +58,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - Keep `android.process.media` (music scan), WebView (the Tweaks app) and `com.mediatek.schpwronoff` (scheduled power off).
 
 - Volume: the player has 100 media steps. Changing `ro.config.media_vol_steps` does not work here: it only caps the maximum (tried on the player with 8 and 30).
-- Volume wheel speed: `volume.sh` runs `bin/wheeld` (`tools/wheeld.c`, build command in its header; rebuild and commit the binary after a change). It reads the wheel (163/165 on `mtk-kpd`, 115/114 on other devices) and presses the volume key 1 or 3 more times on its own uinput keyboard `m308-wheel` (`m308-wheel.kl`). It never reads that keyboard, so it cannot loop. Volume keys of other input devices (a wired remote) are sped up too. Tested on a 6.8 kernel in QEMU with a 32 bit x86 build, not on the player yet. Devices it watches: `/data/adb/m308_tweaks/wheel.log`.
+- Volume wheel speed: `volume.sh` runs `bin/wheeld` (`tools/wheeld.c`, build command in its header; rebuild and commit the binary after a change). It reads only the wheel, the input device `odm:rotary@0` (KEY_NEXTSONG 163 / KEY_PREVIOUSSONG 165, seen with `getevent` on the player; 165 = down is taken from `mtk-kpd.kl`) and presses the volume key 1 or 3 more times on its own uinput keyboard `m308-wheel` (`m308-wheel.kl`). It never reads that keyboard, so it cannot loop. Tested on a 6.8 kernel in QEMU with a 32 bit x86 build, not on the player yet. Devices it watches: `/data/adb/m308_tweaks/wheel.log`.
 
 ## Decisions of the owner
 
