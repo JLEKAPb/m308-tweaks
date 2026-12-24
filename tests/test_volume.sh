@@ -1,64 +1,48 @@
 #!/usr/bin/env bash
-# test_volume.sh - size of a volume wheel click = number of media volume steps
+# test_volume.sh - volume.sh starts the wheel helper with the right number of steps (the helper is a stub here)
 module_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../module" && pwd)"
 
 PASS=0
 FAIL=0
 T=$(mktemp -d)
-trap 'rm -rf "$T"' EXIT
+trap 'kill $(cat "$T/data/wheel.pid" 2>/dev/null) 2>/dev/null; rm -rf "$T"' EXIT
 pass() { PASS=$((PASS+1)); echo "PASS: $1"; }
 fail() { FAIL=$((FAIL+1)); echo "FAIL: $1"; }
 check() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1 (got '$2', want '$3')"; fi; }
 
 echo "=== volume.sh tests ==="
-mkdir -p "$T/bin" "$T/data"
-printf '#!/bin/sh\ncat "%s/stock" 2>/dev/null\n' "$T" > "$T/bin/getprop"
-printf '#!/bin/sh\necho "$*" > "%s/prop"\n' "$T" > "$T/bin/resetprop"
-chmod +x "$T/bin"/*
-export PATH="$T/bin:$PATH" M308_DATA="$T/data" M308_SETTINGS="$T/settings.xml"
-vol() { sh "$module_dir/volume.sh" "$@"; }
-reboot() { rm -f "$T/prop"; vol boot; }
-prop() { cat "$T/prop" 2>/dev/null; }
-saved() { sed -n "s/.*name=\"$1\" value=\"\([0-9]*\)\".*/\1/p" "$M308_SETTINGS"; }
-cat > "$M308_SETTINGS" <<'X'
-<settings version="169">
-  <setting id="1" name="volume_music_headset" value="10" package="android" />
-  <setting id="2" name="volume_music_speaker" value="15" package="android" />
-  <setting id="3" name="volume_ring" value="7" package="android" />
-  <setting id="4" name="volume_music" value="1" package="android" />
-</settings>
+# like the real helper: goes to the background and writes its pid; "wheeld" stays in its command line
+cat > "$T/wheeld" <<'X'
+#!/bin/sh
+[ "$1" = idle ] && { while :; do sleep 0.2; done; }
+echo "$1" >> "${0%/*}/starts"
+sh "$0" idle </dev/null >/dev/null 2>&1 &
+echo $! > "$2"
 X
-cp "$M308_SETTINGS" "$T/orig.xml"
+chmod +x "$T/wheeld"
+export M308_DATA="$T/data" M308_WHEELD="$T/wheeld"
+vol() { sh "$module_dir/volume.sh" "$@"; }
+pid() { cat "$T/data/wheel.pid" 2>/dev/null; }
+alive() { sleep 0.5; grep -q wheeld "/proc/$1/cmdline" 2>/dev/null && echo yes || echo no; }   # a zombie has no cmdline
 
-reboot
-check "medium by default" "$(vol status)" "medium 0"
-check "medium leaves the property alone" "$(prop)" ""
-check "medium leaves the saved volumes alone" "$(cmp -s "$M308_SETTINGS" "$T/orig.xml" && echo same)" "same"
-
-check "set returns ok" "$(vol set low)" "ok"
-check "reboot needed" "$(vol status)" "low 1"
-reboot
-check "low: twice the steps" "$(prop)" "-n ro.config.media_vol_steps 30"
-check "status after the reboot" "$(vol status)" "low 0"
-check "more steps: saved volumes not raised" "$(saved volume_music_headset)" "10"
-
-sed -i 's/value="10"/value="24"/' "$M308_SETTINGS"   # turned up while on low
-vol set max >/dev/null; reboot
-check "max: half the steps" "$(prop)" "-n ro.config.media_vol_steps 8"
-check "headphones scaled down (24 of 30 -> 6 of 8)" "$(saved volume_music_headset)" "6"
-check "speaker scaled down" "$(saved volume_music_speaker)" "4"
-check "not muted by rounding" "$(saved volume_music)" "1"
-check "ring volume untouched" "$(saved volume_ring)" "7"
-reboot
-check "another reboot does not scale again" "$(saved volume_music_headset)" "6"
-
-vol set low >/dev/null; reboot
-sed -i 's/name="volume_music_headset" value="[0-9]*"/name="volume_music_headset" value="30"/' "$M308_SETTINGS"
-vol restore
-check "uninstall: back to the firmware scale" "$(saved volume_music_headset)" "15"
-
-echo 100 > "$T/stock"; rm -rf "$T/data"; vol set max >/dev/null; reboot
-check "firmware with its own number of steps" "$(prop)" "-n ro.config.media_vol_steps 50"
+vol start
+check "default by default, nothing running" "$(vol status) $(pid)" "default ok "
+check "set faster returns ok" "$(vol set faster)" "ok"
+check "2 steps per click" "$(tail -1 "$T/starts")" "2"
+sleep 0.3
+check "status: running" "$(vol status)" "faster ok"
+old=$(pid)
+vol set fastest >/dev/null
+check "4 steps per click" "$(tail -1 "$T/starts")" "4"
+check "the previous helper is stopped" "$(alive "$old")" "no"
+old=$(pid)
+vol set default >/dev/null
+check "default stops the helper" "$(alive "$old")" "no"
+check "status: default" "$(vol status)" "default ok"
+echo fastest > "$T/data/volume.conf"
+check "helper not running is reported" "$(vol status)" "fastest stopped"
+echo low > "$T/data/volume.conf"
+check "value of the previous build = default" "$(vol status)" "default ok"
 check "bad value rejected" "$(vol set loud)" "bad"
 
 echo ""

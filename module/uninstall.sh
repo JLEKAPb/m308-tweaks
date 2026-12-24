@@ -23,7 +23,5 @@ rm -f "\$0"
 EOS
     chmod 0755 "$SVCD/m308_cleanup.sh"
 fi
-# saved volumes go back to the scale of the firmware, or they could come out too loud
-sh "${0%/*}/volume.sh" restore
 rm -rf "$DATA"
 exit 0

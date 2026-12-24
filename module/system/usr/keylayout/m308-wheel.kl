@@ -1,0 +1,3 @@
+# the virtual keyboard of bin/wheeld, which makes the volume wheel move several steps per click
+key 115   VOLUME_UP
+key 114   VOLUME_DOWN

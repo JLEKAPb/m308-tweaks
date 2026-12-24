@@ -22,7 +22,7 @@ echo "=== service.sh tests ==="
 cp "$module_dir/service.sh" "$TEST_DIR/service.sh"
 
 # Create stubs for keys.sh, power.sh, charge.sh
-for script in keys.sh power.sh charge.sh; do
+for script in keys.sh power.sh charge.sh modem.sh volume.sh; do
     cat <<'EOF' > "$TEST_DIR/$script"
 #!/bin/sh
 name=$(basename "$0")
@@ -41,10 +41,12 @@ if [ -f "$TEST_DIR/log.txt" ]; then
 keys.sh start
 power.sh start
 charge.sh start
+modem.sh start
+volume.sh start
 EOF
 )
     if [ "$log_content" = "$expected" ]; then
-        pass "service.sh executes keys.sh, power.sh, charge.sh with 'start' argument"
+        pass "service.sh executes keys.sh, power.sh, charge.sh, modem.sh, volume.sh with 'start' argument"
     else
         fail "service.sh log mismatch. Expected:\n$expected\nGot:\n$log_content"
     fi

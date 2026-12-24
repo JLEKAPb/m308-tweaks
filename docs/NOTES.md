@@ -57,8 +57,8 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - Disabled by the owner with `pm disable-user`: `com.mediatek.engineermode`, `com.teksun.factorytest`, `com.baidu.map.location`, `com.android.emergency`.
 - Keep `android.process.media` (music scan), WebView (the Tweaks app) and `com.mediatek.schpwronoff` (scheduled power off).
 
-- Volume wheel step: `volume.sh` changes `ro.config.media_vol_steps` in `post-fs-data` (low = stock x2, max = stock / 2, medium = untouched; stock is 15 if the firmware does not set it). Saved `volume_music*` values in `settings_system.xml` are only ever scaled down, so a switch cannot make the player louder. Not verified on the player yet: that the firmware honours the property (`dumpsys audio`, STREAM_MUSIC "Max"), and whether the headphone volume warning shows up earlier on low.
-- Disabling the module (the recovery file) while on low skips that scaling: the volume can come out at maximum, turn it down before playing.
+- Volume: the player has 100 media steps. Changing `ro.config.media_vol_steps` does not work here: it only caps the maximum (tried on the player with 8 and 30).
+- Volume wheel speed: `volume.sh` runs `bin/wheeld` (`tools/wheeld.c`, build command in its header; rebuild and commit the binary after a change). It reads the wheel (163/165 on `mtk-kpd`, 115/114 on other devices) and presses the volume key 1 or 3 more times on its own uinput keyboard `m308-wheel` (`m308-wheel.kl`). It never reads that keyboard, so it cannot loop. Volume keys of other input devices (a wired remote) are sped up too. Tested on a 6.8 kernel in QEMU with a 32 bit x86 build, not on the player yet. Devices it watches: `/data/adb/m308_tweaks/wheel.log`.
 
 ## Decisions of the owner
 
