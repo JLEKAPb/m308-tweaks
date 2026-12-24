@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.32 (December)
+- Volume panel: the slider follows the value at once, it lagged behind when the wheel was turned fast (not with all SystemUI switches off, that is the stock file)
 - Buttons: new "Volume Wheel" setting: one click moves 1 (Default), 2 (Faster) or 4 (Fastest) of the 100 volume steps; applies at once
 - Tweaks app: Up and Down are two rows of one "Buttons" card instead of two separate blocks
 - Settings: the "Night Light is on" card is gone too; Night Light itself keeps working
