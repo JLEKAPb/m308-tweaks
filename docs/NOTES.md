@@ -76,7 +76,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 ## Launcher (Home settings)
 
-- Added switches and lists: "Hide app names", "Icon size", "Grid size", "Hide page indicator"; "Notification dots" is hidden.
+- Added switches and lists: "Hide app names", "Icon size", "Grid size", "Hide page indicator", "Remove Widget Padding" (`pref_m308_no_widget_padding`: workspace left/right padding 0 and widget host padding 0); "Notification dots" is hidden.
 - The changes are smali inside `MtkLauncher3.apk`. Look for `m308` in `SettingsActivity`, `BubbleTextView`, `InvariantDeviceProfile`, `DeviceProfile`, `PageIndicatorDots`.
 - Icon size is applied after the grid fit in `DeviceProfile`, otherwise the fit cancels it.
 - "Normal" is 82% of stock: stock already nearly fills a 4x4 cell, so "Large" could not look bigger.

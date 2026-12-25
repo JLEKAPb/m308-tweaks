@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
+- Launcher: new "Remove Widget Padding" switch in Home settings (no side margins, no padding around widgets)
 - Launcher: "Change icon shape" applies to all icons, old picture icons too; their background continues the icon's own colours, dark icons get a grey one, and the copper frame of the Tweaks icon follows the chosen shape; dark icons like Poweramp get a thin rim
 - Launcher: after "Change icon shape" the Home screen restarts at once; the delayed alarm no longer throws you out a few seconds later
 - Animation speed: "Off" is now called "Fastest" (it still switches the animations off)
