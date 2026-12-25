@@ -122,7 +122,7 @@
 
     # state "Name:value:highlight"; without it (no root or no module) the layout's own name stays
     array-length v7, v1
-    const/4 v8, 0x4
+    const/4 v8, 0x5
     if-ne v7, v8, :next
     aget-object v7, v1, v4
     const-string v8, ":"
@@ -141,22 +141,32 @@
     aget-object v10, v7, v10
     invoke-virtual {v9, v10}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
     move-result-object v9
-    invoke-virtual {v2, v6, v9}, Landroid/widget/RemoteViews;->setTextViewText(ILjava/lang/CharSequence;)V
+    const-string v10, "text_"
+    invoke-virtual {v10, v5}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v10
+    const-string v11, "id"
+    invoke-direct {p0, v10, v11}, Llocal/m308/tweaks/TweaksWidget$Task;->id(Ljava/lang/String;Ljava/lang/String;)I
+    move-result v10
+    invoke-virtual {v2, v10, v9}, Landroid/widget/RemoteViews;->setTextViewText(ILjava/lang/CharSequence;)V
 
     const/4 v9, 0x2
     aget-object v9, v7, v9
     const-string v10, "1"
     invoke-virtual {v10, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
     move-result v9
-    const-string v10, "widget_off"
-    if-eqz v9, :background
-    const-string v10, "widget_on"
-    :background
-    const-string v11, "drawable"
+
+    const/4 v10, 0x4
+    aget-object v10, v1, v10
+    invoke-static {v10, v9}, Llocal/m308/tweaks/TweaksWidget$Shape;->bitmap(Ljava/lang/String;Z)Landroid/graphics/Bitmap;
+    move-result-object v9
+
+    const-string v10, "bg_"
+    invoke-virtual {v10, v5}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v10
+    const-string v11, "id"
     invoke-direct {p0, v10, v11}, Llocal/m308/tweaks/TweaksWidget$Task;->id(Ljava/lang/String;Ljava/lang/String;)I
     move-result v10
-    const-string v11, "setBackgroundResource"
-    invoke-virtual {v2, v6, v11, v10}, Landroid/widget/RemoteViews;->setInt(ILjava/lang/String;I)V
+    invoke-virtual {v2, v10, v9}, Landroid/widget/RemoteViews;->setImageViewBitmap(ILandroid/graphics/Bitmap;)V
 
     :next
     add-int/lit8 v4, v4, 0x1

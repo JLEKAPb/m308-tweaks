@@ -76,7 +76,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 ## Widget
 
-- `TweaksWidget` (smali in the app) shows one line from `module/widget.sh` ("Name:value:highlight;..."), a tap runs `widget.sh toggle anim|charge|modem|cpu`; the logic is in the script (tests/test_widget.sh). The app refreshes it in `onPause`. A new module script needs a reboot after install.
+- `TweaksWidget` (smali in the app) shows one line from `module/widget.sh` ("Name:value:highlight;..."), a tap runs `widget.sh toggle anim|charge|modem|cpu`; the logic is in the script (tests/test_widget.sh). The app refreshes it in `onPause`; the launcher sends a broadcast to `ShapeChanged` after "Change icon shape" (the shape is read by `widget.sh` from the launcher prefs, drawn by `TweaksWidget$Shape`). A new module script needs a reboot after install.
 
 ## Launcher (Home settings)
 

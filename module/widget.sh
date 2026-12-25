@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # widget.sh status | toggle anim|charge|modem|cpu  (the home screen widget of the Tweaks app)
-# Prints one line, four cells "Name:value:highlight" separated by ";" in the order anim, charge, modem, cpu.
+# Prints one line: four cells "Name:value:highlight" in the order anim, charge, modem, cpu, then the icon shape.
 case "$0" in */*) d=${0%/*} ;; *) d=. ;; esac
 DIR=$(cd "$d" && pwd) || exit 1
 DATA=${M308_DATA:-/data/adb/m308_tweaks}
@@ -39,12 +39,25 @@ toggle() {
     esac
 }
 
+# the icon shape chosen in the launcher's Home settings
+PREFS=${M308_SHAPE_PREF:-/data/data/com.android.launcher3/shared_prefs/com.android.launcher3.device.prefs.xml}
+shape() {
+    s=$(sed -n 's/.*name="pref_override_icon_shape">\([^<]*\)<.*/\1/p' "$PREFS" 2>/dev/null)
+    case "$s" in
+        "M50,0L100,0"*) echo square ;;
+        "M50,0 C"*) echo squircle ;;
+        "M50 0A"*) echo circle ;;
+        "M50,0A"*) echo teardrop ;;
+        *) echo default ;;
+    esac
+}
+
 status() {
     case "$(anim)" in 0) a=Fastest:1 ;; 0.5) a=0.5x:1 ;; *) a=1x:0 ;; esac
     c=$(charge); if [ "$c" = off ]; then c=Off:0; else c="$c%:1"; fi
     if [ "$(modem)" = on ]; then m=On:1; else m=Off:0; fi
     case "$(cpu)" in battery) p=Battery:1 ;; performance) p=Max:1 ;; *) p=Default:0 ;; esac
-    echo "Animation:$a;Charge:$c;Modem:$m;CPU:$p"
+    echo "Animation:$a;Charge:$c;Modem:$m;CPU:$p;$(shape)"
 }
 
 case "$1" in
