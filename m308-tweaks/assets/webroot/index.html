@@ -37,6 +37,8 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 .sw.on{background:#fff}
 .sw.on:after{left:21px;background:#000}
 .sw.na{opacity:.25}
+/* a finger is bigger than the switch: the area that reacts is a bit wider than what is drawn */
+.sw:before,.radio:before{content:"";position:absolute;top:-10px;bottom:-10px;left:-10px;right:-10px}
 .page{display:none}.page.on{display:block}
 
 .hint.err{color:#fff;font-weight:700}
@@ -343,7 +345,7 @@ each('#lang div', function (n) {
   };
 });
 each('[data-g]', function (row) {
-  row.onclick = function () {
+  row.querySelector('.sw').onclick = function () {
     var g = row.getAttribute('data-g'), v = sys[g];
     if (v !== '0' && v !== '1') return;
     var ok = run('tweaks', 'set ' + g + ' ' + (v === '1' ? '0' : '1')) === 'ok';
@@ -352,12 +354,12 @@ each('[data-g]', function (row) {
   };
 });
 each('[data-m]', function (row) {
-  row.onclick = function () {
+  row.querySelector('.radio').onclick = function () {
     savePower(row.getAttribute('data-m'));
   };
 });
 each('[data-g="modem"]', function (row) {
-  row.onclick = function () {
+  row.querySelector('.sw').onclick = function () {
     var v = sys.modem;
     if (v !== '0' && v !== '1') return;
     var ok = run('modem', 'set ' + (v === '1' ? 'on' : 'off')) === 'ok';
