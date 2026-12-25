@@ -21,5 +21,6 @@ echo "== poweramp"
 pm list packages | grep -i maxmpz
 echo ""
 echo ">>> NOW: unplug the headphones, wait 3 seconds, plug them in again (you have 30 seconds)"
-timeout 30 getevent -l 2>/dev/null | grep -E --line-buffered 'EV_SW|HEADPHONE|MICROPHONE|JACK'
+# no pipe here: getevent holds back its output in a pipe and timeout would lose it
+timeout 30 getevent -lq
 echo "== done"
