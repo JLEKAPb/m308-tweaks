@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
+- Buttons: "Pocket lock": with the screen off the Up and Down buttons and the volume wheel do nothing, Power works as usual
 - Sound: "Headphones plugged in": nothing, open Poweramp, or open it and play
 - Battery: a "Now" row with current, voltage and temperature
 - Tweaks app: a switch or a profile dot changes only when tapped itself, not by a tap on the row's text

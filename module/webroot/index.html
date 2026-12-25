@@ -93,6 +93,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
     <div class="row" data-k="0"><div><span data-t="up"></span><span class="klive" style="font-size:13px;color:#888"></span></div><div class="val"></div></div>
     <div class="row" data-k="1"><div><span data-t="down"></span><span class="klive" style="font-size:13px;color:#888"></span></div><div class="val"></div></div>
     <div class="row" id="volrow"><div><span data-t="wheel"></span><span id="vollive" style="font-size:13px;color:#888"></span></div><div class="val" id="volval"></div></div>
+    <div class="row" id="lockrow"><div><div><span data-t="lock"></span><span id="locklive" style="font-size:13px;color:#888"></span></div><div data-t="lock_desc" style="font-size:13px;color:#888"></div></div><div class="sw"></div></div>
   </div>
   <div class="hint" id="keymsg"></div>
 </div>
@@ -146,7 +147,7 @@ var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
     failed: 'Could not save', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
-    hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', batnow: 'Now', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
+    hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
     p_bat: 'Max battery', p_bat_d: 'powersave — lowest frequency',
@@ -166,7 +167,7 @@ var TEXT = {
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', theme_on: 'Включить тёмную тему', statusbar: 'Статус-бар', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     sound: 'Звук',
     failed: 'Не удалось сохранить', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
-    hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', batnow: 'Сейчас', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
+    hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',
     p_bat: 'Максимум батареи', p_bat_d: 'powersave — минимальная частота',
@@ -191,7 +192,7 @@ var lang = 'en', keys = DEFAULT.slice(), keyPending = ['0', '0'], sys = {}, keym
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
 var APP_MOD = '0.32';
 var chg = { limit: 'off', state: '' };
-var vol = { mode: 'default', stopped: false }, VOLS = ['default', 'faster', 'fastest'];
+var vol = { mode: 'default', stopped: false, lock: false }, VOLS = ['default', 'faster', 'fastest'];
 var CHG = ['off', '60', '70', '80', '85', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
 var SIZES = [100, 125, 150], sizeI = 1;
@@ -224,6 +225,7 @@ function loadVolume() {
   var r = run('volume', 'status').split(/\s+/);
   vol.mode = VOLS.indexOf(r[0]) < 0 ? 'default' : r[0];
   vol.stopped = r[1] === 'stopped';
+  vol.lock = r[2] === '1';
 }
 var hp = { mode: 'none', stopped: false }, HPS = ['none', 'open', 'play'], bat = null;
 function loadHeadphones() {
@@ -266,6 +268,8 @@ function render() {
   });
   el('volval').textContent = t('vol_' + vol.mode);
   el('vollive').textContent = vol.stopped ? ' (' + t('wheel_stopped') + ')' : '';
+  el('lockrow').querySelector('.sw').className = vol.lock ? 'sw on' : 'sw';
+  el('locklive').textContent = vol.lock && vol.stopped ? ' (' + t('wheel_stopped') + ')' : '';
   el('hpval').textContent = t('hp_' + hp.mode);
   el('hplive').textContent = hp.stopped ? ' (' + t('wheel_stopped') + ')' : '';
   el('batval').textContent = batLabel();
@@ -419,6 +423,10 @@ el('volrow').onclick = function () {
     menu.appendChild(o);
   });
   el('shade').style.display = 'flex';
+};
+el('lockrow').querySelector('.sw').onclick = function () {
+  keymsg = run('volume', 'lock ' + (vol.lock ? '0' : '1')) === 'ok' ? '' : 'failed';
+  loadVolume(); render();
 };
 el('hprow').onclick = function () {
   var menu = el('menu');
