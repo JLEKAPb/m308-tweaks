@@ -3,6 +3,8 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
+- Sound: "Headphones plugged in": nothing, open Poweramp, or open it and play
+- Battery: a "Now" row with current, voltage and temperature
 - Tweaks app: a switch or a profile dot changes only when tapped itself, not by a tap on the row's text
 - Tweaks widget for the home screen (4x1): animation speed, charge limit, modem and CPU profile, switched with a tap; the buttons take the icon shape chosen in Home settings
 - Launcher: new "Remove Widget Padding" switch in Home settings (no side margins, no padding around widgets)

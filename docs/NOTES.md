@@ -63,6 +63,10 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - Volume: the player has 100 media steps. Changing `ro.config.media_vol_steps` does not work here: it only caps the maximum (tried on the player with 8 and 30).
 - Volume wheel speed: `volume.sh` runs `bin/wheeld` (`tools/wheeld.c`, build command in its header; rebuild and commit the binary after a change). It reads only the wheel, the input device `odm:rotary@0` (KEY_NEXTSONG 163 / KEY_PREVIOUSSONG 165, seen with `getevent` on the player; 165 = down is taken from `mtk-kpd.kl`) and presses the volume key 1 or 3 more times on its own uinput keyboard `m308-wheel` (`m308-wheel.kl`). It never reads that keyboard, so it cannot loop. Tested on a 6.8 kernel in QEMU with a 32 bit x86 build, not on the player yet. Devices it watches: `/data/adb/m308_tweaks/wheel.log`.
 
+- Player sensors (`tools/check_features.sh`, 2026-12-25): the battery gauge gives `current_now` in uA (positive while discharging) and `voltage_now` in uV. The jack is input device `ACCDET` (EV_SW 2 = headphones). `lcd-backlight/brightness` reads 0 with the screen on and off: do not use it for the screen state.
+- Headphone action: `headphones.sh` waits in `getevent -c 1` (a pipe from `getevent` is buffered); not verified on the player yet.
+- Pocket lock is wanted and not done: needs a way to read the screen state (`tools/check_screen.sh`). `mtk-kpd` has Up, Down and Power; the wheel is `odm:rotary@0`.
+
 ## Decisions of the owner
 
 - Releases: tag `v0.NN-beta`, title "0.NN beta" (alpha up to 0.31). The APK is signed only on the owner's computer, so the release is made there with `gh release create`, notes taken from `CHANGELOG.md`. 0.32 beta was handed to the owner on 2026-12-24; check that the tag exists before adding to 0.32.
