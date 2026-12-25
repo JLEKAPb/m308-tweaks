@@ -67,6 +67,8 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - Headphone action: `headphones.sh` waits in `getevent -c 1` (a pipe from `getevent` is buffered); not verified on the player yet.
 - Pocket lock (`volume.sh lock`, `bin/wheeld`): grabs `odm:rotary@0` and `mtk-kpd`, repeats keypad keys on a uinput copy also named `mtk-kpd` (so the same `.kl` applies); screen off = `lcd-backlight/brightness` 0 (128 on). Power always passes. Epoll with `EPOLLWAKEUP`. Tested in QEMU only.
 
+- USB DAC mode: not possible with the stock kernel (3.18.119, checked 2026-12-25 with `tools/check_usbdac.sh`). `/proc/config.gz` has only `USB_F_AUDIO_SRC` (sends sound out, the opposite direction), no `F_UAC1` / `F_UAC2`, and no such symbols. The script's `mkdir` test proves nothing here: there is no configfs gadget directory.
+
 ## Decisions of the owner
 
 - Releases: tag `v0.NN-beta`, title "0.NN beta" (alpha up to 0.31). The APK is signed only on the owner's computer, so the release is made there with `gh release create`, notes taken from `CHANGELOG.md`. 0.32 beta was handed to the owner on 2026-12-24; check that the tag exists before adding to 0.32.
