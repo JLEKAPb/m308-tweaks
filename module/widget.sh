@@ -1,0 +1,54 @@
+#!/system/bin/sh
+# widget.sh status | toggle anim|charge|modem|cpu  (the home screen widget of the Tweaks app)
+# Prints one line, four cells "Name:value:highlight" separated by ";" in the order anim, charge, modem, cpu.
+case "$0" in */*) d=${0%/*} ;; *) d=. ;; esac
+DIR=$(cd "$d" && pwd) || exit 1
+DATA=${M308_DATA:-/data/adb/m308_tweaks}
+LAST=$DATA/widget_charge   # the charge limit to restore when it is switched on again
+
+anim() {
+    a=$(settings get global window_animation_scale 2>/dev/null)
+    case "$a" in 0|0.0) echo 0 ;; 0.5) echo 0.5 ;; *) echo 1 ;; esac
+}
+charge() { c=$(sh "$DIR/charge.sh" status); echo "${c%% *}"; }
+modem() { sh "$DIR/modem.sh" status; }
+cpu() { c=$(sh "$DIR/power.sh" status); echo "${c%% *}"; }
+
+toggle() {
+    case "$1" in
+        anim)
+            case "$(anim)" in 1) v=0.5 ;; 0.5) v=0 ;; *) v=1 ;; esac
+            for s in window_animation_scale transition_animation_scale animator_duration_scale; do
+                settings put global $s $v
+            done ;;
+        charge)
+            c=$(charge)
+            if [ "$c" = off ]; then
+                v=$(cat "$LAST" 2>/dev/null); [ -n "$v" ] || v=80
+                sh "$DIR/charge.sh" set "$v"
+            else
+                mkdir -p "$DATA" && echo "$c" > "$LAST"
+                sh "$DIR/charge.sh" set off
+            fi ;;
+        modem)
+            if [ "$(modem)" = on ]; then sh "$DIR/modem.sh" set off; else sh "$DIR/modem.sh" set on; fi ;;
+        cpu)
+            case "$(cpu)" in battery) v=default ;; default) v=performance ;; *) v=battery ;; esac
+            sh "$DIR/power.sh" set "$v" ;;
+        *) return 1 ;;
+    esac
+}
+
+status() {
+    case "$(anim)" in 0) a=Fastest:1 ;; 0.5) a=0.5x:1 ;; *) a=1x:0 ;; esac
+    c=$(charge); if [ "$c" = off ]; then c=Off:0; else c="$c%:1"; fi
+    if [ "$(modem)" = on ]; then m=On:1; else m=Off:0; fi
+    case "$(cpu)" in battery) p=Battery:1 ;; performance) p=Max:1 ;; *) p=Default:0 ;; esac
+    echo "Animation:$a;Charge:$c;Modem:$m;CPU:$p"
+}
+
+case "$1" in
+    status) status ;;
+    toggle) toggle "$2" >/dev/null 2>&1; status ;;
+    *) echo bad; exit 1 ;;
+esac

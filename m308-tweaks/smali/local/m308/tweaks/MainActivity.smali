@@ -58,3 +58,11 @@
 
     return-void
 .end method
+
+# settings may have changed in the panel: update the widget when the app is left
+.method protected onPause()V
+    .locals 0
+    invoke-super {p0}, Landroid/app/Activity;->onPause()V
+    invoke-static {p0}, Llocal/m308/tweaks/TweaksWidget;->refresh(Landroid/content/Context;)V
+    return-void
+.end method

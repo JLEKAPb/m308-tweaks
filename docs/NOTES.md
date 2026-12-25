@@ -74,6 +74,10 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 - Settings dialogs use `Theme.AlertDialog`; its parent was the light `Theme.DeviceDefault.Settings.Dialog.Alert` (white text on white under the dark theme). It is now `Theme.DeviceDefault.Dialog.Alert`, changed as 4 bytes in `resources.arsc` (parent id `0x010303cc` -> `0x010302d1` in style `0x7f1301c1`), no resource rebuild. Not verified on the player yet.
 
+## Widget
+
+- `TweaksWidget` (smali in the app) shows one line from `module/widget.sh` ("Name:value:highlight;..."), a tap runs `widget.sh toggle anim|charge|modem|cpu`; the logic is in the script (tests/test_widget.sh). The app refreshes it in `onPause`. A new module script needs a reboot after install.
+
 ## Launcher (Home settings)
 
 - Added switches and lists: "Hide app names", "Icon size", "Grid size", "Hide page indicator", "Remove Widget Padding" (`pref_m308_no_widget_padding`: workspace left/right padding 0 and widget host padding 0); "Notification dots" is hidden.
