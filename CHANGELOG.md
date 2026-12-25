@@ -3,7 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
-- Launcher: "Change icon shape" applies to all icons, old picture icons too; their background continues the icon's own colours, dark icons get a grey one, and the copper frame of the Tweaks icon follows the chosen shape
+- Launcher: "Change icon shape" applies to all icons, old picture icons too; their background continues the icon's own colours, dark icons get a grey one, and the copper frame of the Tweaks icon follows the chosen shape; dark icons like Poweramp get a thin rim
 - Launcher: after "Change icon shape" the Home screen restarts at once; the delayed alarm no longer throws you out a few seconds later
 - Animation speed: "Off" is now called "Fastest" (it still switches the animations off)
 - Launcher: the Home settings features ("Hide app names", "Icon size", "Grid size", "Hide page indicator") work with the dark theme off too; the theme only makes that screen dark or light

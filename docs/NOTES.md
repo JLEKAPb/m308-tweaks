@@ -82,7 +82,8 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - "Normal" is 82% of stock: stock already nearly fills a 4x4 cell, so "Large" could not look bigger.
 - After a Home settings change the launcher calls `startActivity` and kills itself; an alarm was delayed 5 s and threw the user out of the reopened screen.
 - There is no hotseat (size 0): the bottom icons are the last grid row. With "Hide page indicator" the grid also takes the 24dp drag handle space (`updateWorkspacePadding`).
-- Stock here never wrapped legacy icons, so the icon shape skipped them. `graphics/M308Shape` (handwritten smali) wraps them when a shape is chosen; Bump the icon DB version (now 0x180000) on every change there. `style()` has three kinds: edge gradient, grey for dark icons, and the Tweaks icon recognised by its copper frame colour (243,183,140).
+- Stock here never wrapped legacy icons, so the icon shape skipped them. `graphics/M308Shape` (handwritten smali) wraps them when a shape is chosen; Bump the icon DB version (now 0x190000) on every change there. `style()` has three kinds: edge gradient, grey for dark icons, and the Tweaks icon recognised by its copper frame colour (243,183,140).
+- Poweramp's icon is adaptive with a black edge; `M308Shape.rim()` strokes the chosen shape around any dark-edged adaptive icon.
 
 ## Other
 
