@@ -10,7 +10,7 @@ echo "=== check.sh: Syntax check on module shell scripts ==="
 
 # sh -n syntax check on all .sh files in module/
 echo "Checking shell script syntax..."
-for shfile in "$MODULE_DIR"/charge.sh "$MODULE_DIR"/power.sh "$MODULE_DIR"/tweaks.sh "$MODULE_DIR"/keys.sh "$MODULE_DIR"/customize.sh "$MODULE_DIR"/service.sh "$MODULE_DIR"/modem.sh "$MODULE_DIR"/uninstall.sh "$MODULE_DIR"/volume.sh "$MODULE_DIR"/widget.sh "$MODULE_DIR"/battery.sh "$MODULE_DIR"/headphones.sh "$MODULE_DIR"/services.sh; do
+for shfile in "$MODULE_DIR"/charge.sh "$MODULE_DIR"/power.sh "$MODULE_DIR"/tweaks.sh "$MODULE_DIR"/keys.sh "$MODULE_DIR"/customize.sh "$MODULE_DIR"/service.sh "$MODULE_DIR"/modem.sh "$MODULE_DIR"/uninstall.sh "$MODULE_DIR"/volume.sh "$MODULE_DIR"/widget.sh "$MODULE_DIR"/battery.sh "$MODULE_DIR"/headphones.sh "$MODULE_DIR"/services.sh "$MODULE_DIR"/screen.sh; do
     if [ -f "$shfile" ]; then
         if bash -n "$shfile" 2>&1; then
             echo "  OK: $(basename "$shfile")"

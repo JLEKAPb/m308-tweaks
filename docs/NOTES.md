@@ -72,6 +72,8 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - "Disable Unnecessary Services" (`services.sh`): the list is the set that was disabled on the player on 2026-12-26 (`pm list packages -d`); music, SD card and normal use worked. The switch itself is not verified on the player yet. Off brings back every app of the list, also ones disabled by hand before.
 - `pm disable-user` is saved with a delay: `adb reboot` right after it loses the change. Reboot with `svc power reboot`.
 
+- Frozen picture after screen on (old bug of the player, every app): touches work, the app gets them (media state changes), but HWUI frame count and SurfaceFlinger flips stand still; window manager says ON / HAS_DRAWN / not stopped, vsync runs. Not the CPU profile, not HW overlays. `wm overscan 0,0,0,1` then `reset` unfreezes it (confirmed on the player). Likely cause (unproven): the app misses the display state change and still thinks it is off. `screen.sh` does the overscan step on every screen on (events log `screen_toggled` / `power_screen_state`); the watcher is not verified on the player yet.
+
 ## Decisions of the owner
 
 - Releases: versions go 0.4, 0.5, 0.6 and so on since 0.4 (2026-12-26); `versionCode` is 40, 50, 60 and must grow. Tag `v0.N-beta`, title "0.N beta" (alpha up to 0.31). The APK is signed only on the owner's computer, so the release is made there with `gh release create`, notes taken from `CHANGELOG.md`. 0.32 beta was handed to the owner on 2026-12-24; check that the tag exists before adding to 0.32.

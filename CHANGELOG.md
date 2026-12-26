@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
+- System: "Fix frozen screen" (on by default): the picture no longer stays frozen after the screen is turned on
 
 ## 0.4 (December)
 - System: "Disable Unnecessary Services": one switch that disables 31 factory test, backup, location, MMS and similar apps and brings them back; the list is shown in the app

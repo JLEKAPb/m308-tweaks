@@ -7,3 +7,4 @@ sh "$D/charge.sh" start
 sh "$D/modem.sh" start
 sh "$D/volume.sh" start
 sh "$D/headphones.sh" start
+sh "$D/screen.sh" start
