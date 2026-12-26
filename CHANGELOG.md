@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
+- Sound: "Bluetooth receiver" (off by default, needs a reboot): a phone can play through the player; Bluetooth headphones do not work while it is on
 - System: "Fix frozen screen" (on by default): the picture no longer stays frozen after the screen is turned on
 
 ## 0.4 (December)

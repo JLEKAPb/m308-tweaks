@@ -82,6 +82,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   <h2 data-t="sound"></h2>
   <div class="card">
     <div class="row" data-g="hires"><div>Hi-Res Output for AUX in Poweramp</div><div class="sw na"></div></div>
+    <div class="row" data-g="btsink"><div><div data-t="btsink"></div><div class="sub" data-t="btsink_d"></div></div><div class="sw na"></div></div>
     <div class="row" id="hprow"><div><span data-t="hp"></span><span id="hplive" style="font-size:13px;color:#888"></span></div><div class="val" id="hpval"></div></div>
   </div>
   <h2 data-t="anim"></h2>
@@ -155,7 +156,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
-    failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', scrfix_d: 'Redraws the picture when the screen turns on', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
+    failed: 'Could not save', btsink: 'Bluetooth receiver', btsink_d: 'Plays a phone\u2019s sound. Bluetooth headphones are off meanwhile. Reboot to apply', screen: 'Screen', scrfix: 'Fix frozen screen', scrfix_d: 'Redraws the picture when the screen turns on', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
@@ -175,7 +176,7 @@ var TEXT = {
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', theme_on: 'Включить тёмную тему', statusbar: 'Статус-бар', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     sound: 'Звук',
-    failed: 'Не удалось сохранить', screen: 'Экран', scrfix: 'Исправить зависание экрана', scrfix_d: 'Перерисовывает картинку при включении экрана', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
+    failed: 'Не удалось сохранить', btsink: 'Bluetooth-приёмник', btsink_d: 'Играет звук с телефона. Bluetooth-наушники в это время не работают. Нужна перезагрузка', screen: 'Экран', scrfix: 'Исправить зависание экрана', scrfix_d: 'Перерисовывает картинку при включении экрана', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
     hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',

@@ -224,8 +224,19 @@ else
 fi
 
 # Cleanup
-rm -rf "$TEST_DIR"
 
 echo ""
+echo "--- Test: Bluetooth receiver ---"
+export M308_PKGCACHE="$TEST_DIR/cache"
+mkdir -p "$M308_PKGCACHE/1"; touch "$M308_PKGCACHE/1/MtkBluetooth-16" "$M308_PKGCACHE/1/Other-16"
+BTAPK=system/app/MtkBluetooth/MtkBluetooth.apk
+r=$(run_tweaks set btsink 1)
+if [ "$r" = ok ] && [ -f "$TEST_DIR/module/$BTAPK" ] && run_tweaks status | grep -q 'btsink=1'; then pass "receiver on"; else fail "receiver on ($r)"; fi
+if [ ! -f "$M308_PKGCACHE/1/MtkBluetooth-16" ] && [ -f "$M308_PKGCACHE/1/Other-16" ]; then pass "only the Bluetooth cache is dropped"; else fail "package cache"; fi
+r=$(run_tweaks set btsink 0)
+if [ "$r" = ok ] && [ ! -f "$TEST_DIR/module/$BTAPK" ] && run_tweaks status | grep -q 'btsink=0'; then pass "receiver off"; else fail "receiver off ($r)"; fi
+
+rm -rf "$TEST_DIR"
+
 echo "=== tweaks.sh test results: $PASS passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

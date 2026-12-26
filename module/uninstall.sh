@@ -40,5 +40,7 @@ rm -f "\$0"
 EOS
     chmod 0755 "$SVCD/m308_services.sh"
 fi
+# the cached package may describe the patched Bluetooth app
+rm -f /data/system/package_cache/*/MtkBluetooth-*
 rm -rf "$DATA"
 exit 0
