@@ -8,7 +8,7 @@
 
 A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750). One screen gives you the tweaks that the stock firmware does not offer: dark system panels, a cleaner status bar, longer battery life, button remapping and Hi-Res output for Poweramp.
 
-<p align="center"><img src="docs/screenshots/system.png" width="260"> <img src="docs/screenshots/services.png" width="260"><br><img src="docs/screenshots/power.png" width="260"> <img src="docs/screenshots/poweramp.png" width="260"></p>
+<p align="center"><img src="docs/screenshots/system.png" width="260"> <img src="docs/screenshots/services.png" width="260"><br><img src="docs/screenshots/power.png" width="260"> <img src="docs/screenshots/hires.png" width="260"></p>
 
 
 ## Features

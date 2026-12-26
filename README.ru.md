@@ -8,7 +8,7 @@
 
 Небольшое чёрно-белое приложение с настройками для hi-fi плеера **Oilsky M308** (Android 9, MediaTek MT6750). На одном экране собраны твики, которых нет в стоковой прошивке: тёмные системные панели, чистый статус-бар, экономия батареи, переназначение кнопок и Hi-Res выход для Poweramp.
 
-<p align="center"><img src="docs/screenshots/system.png" width="260"> <img src="docs/screenshots/services.png" width="260"><br><img src="docs/screenshots/power.png" width="260"> <img src="docs/screenshots/poweramp.png" width="260"></p>
+<p align="center"><img src="docs/screenshots/system.png" width="260"> <img src="docs/screenshots/services.png" width="260"><br><img src="docs/screenshots/power.png" width="260"> <img src="docs/screenshots/hires.png" width="260"></p>
 
 ## Возможности
 
