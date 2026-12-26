@@ -84,6 +84,10 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 - `TweaksWidget` (smali in the app) shows one line from `module/widget.sh` ("Name:value:highlight;..."), a tap runs `widget.sh toggle anim|charge|modem|cpu`; the logic is in the script (tests/test_widget.sh). The app refreshes it in `onPause`; the launcher sends a broadcast to `ShapeChanged` after "Change icon shape" (the shape is read by `widget.sh` from the launcher prefs, drawn by `TweaksWidget$Shape`). A new module script needs a reboot after install.
 
+## Swipe down
+
+- `touch/M308SwipeDown` in the launcher broadcasts to `local.m308.tweaks/.ExpandShade`; the app has `EXPAND_STATUS_BAR`. The launcher cannot get the permission itself: its manifest must stay byte-identical.
+
 ## Launcher (Home settings)
 
 - Added switches and lists: "Hide app names", "Icon size", "Grid size", "Hide page indicator", "Remove Widget Padding" (`pref_m308_no_widget_padding`: workspace left/right padding 0 and widget host padding 0); "Notification dots" is hidden.
