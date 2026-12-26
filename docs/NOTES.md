@@ -76,6 +76,8 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 - Freeze root cause not found (2026-12-26, static reading of the firmware's `services.vdex` and `boot-framework.vdex`): `ViewRootImpl.performDraw` skips drawing when its `mDisplayState` is OFF; the display listener, `DisplayManagerGlobal`, `DisplayInfo.copyFrom`, `LogicalDisplay` and the event delivery in `DisplayManagerService` showed nothing unlike AOSP. "The app missed the state change" stays a guess. vdex files hold compact dex: baksmali's command line refuses it, `new CDexBackedDexFile(...)` + `Baksmali.disassembleDexFile` from a small Java program works.
 
+- Confirmed working on the player by the owner (2026-12-26): pocket lock, the headphone plug action and "Disable Unnecessary Services". This replaces the "not verified" remarks about them above.
+
 ## Decisions of the owner
 
 - Releases: versions go 0.4, 0.5, 0.6 and so on since 0.4 (2026-12-26); `versionCode` is 40, 50, 60 and must grow. Tag `v0.N-beta`, title "0.N beta" (alpha up to 0.31). The APK is signed only on the owner's computer, so the release is made there with `gh release create`, notes taken from `CHANGELOG.md`. 0.32 beta was handed to the owner on 2026-12-24; check that the tag exists before adding to 0.32.
