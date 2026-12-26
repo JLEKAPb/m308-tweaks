@@ -84,6 +84,11 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   <div class="card">
     <div class="row" id="animrow"><div data-t="animspeed"></div><div class="val" id="animval"></div></div>
   </div>
+  <h2 data-t="services"></h2>
+  <div class="card">
+    <div class="row" id="svcrow"><div><div data-t="svc_on"></div><div class="sub" data-t="svc_desc"></div></div><div class="sw na"></div></div>
+    <div class="row" id="svclist"><div data-t="svc_list"></div><div class="val" id="svccount"></div></div>
+  </div>
   <div class="hint" id="sysmsg"></div>
 </div>
 
@@ -146,7 +151,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
-    failed: 'Could not save', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
+    failed: 'Could not save', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
@@ -166,7 +171,7 @@ var TEXT = {
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', theme_on: 'Включить тёмную тему', statusbar: 'Статус-бар', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     sound: 'Звук',
-    failed: 'Не удалось сохранить', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
+    failed: 'Не удалось сохранить', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
     hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',
@@ -185,6 +190,41 @@ var TEXT = {
     su_denied: 'Нет доступа root.', su_denied_steps: 'Откройте Magisk, перейдите на вкладку Superuser, нажмите + и добавьте Tweaks. Затем вернитесь сюда и нажмите кнопку ниже.',
     su_pending: 'Установлено. Перезагрузите, чтобы завершить.', su_busy: 'Установка…', su_fail: 'Не удалось установить. Подробности ниже.' }
 };
+// the same packages as LIST in services.sh
+var SVC = [
+  ["com.android.backupconfirm", "Confirming adb backup", "Подтверждение adb backup"],
+  ["com.android.bluetoothmidiservice", "Bluetooth MIDI", "MIDI по Bluetooth"],
+  ["com.android.calllogbackup", "Call log backup", "Копия журнала звонков"],
+  ["com.android.certinstaller", "Installing certificates (some Wi-Fi needs it)", "Установка сертификатов (нужна некоторым Wi-Fi)"],
+  ["com.android.companiondevicemanager", "Pairing watches", "Привязка часов"],
+  ["com.android.emergency", "Emergency information", "Экстренная информация"],
+  ["com.android.managedprovisioning", "Work profile setup", "Настройка рабочего профиля"],
+  ["com.android.mms.service", "MMS", "MMS"],
+  ["com.android.protips", "Android tips widget", "Виджет подсказок Android"],
+  ["com.android.providers.calendar", "Calendar storage", "Хранилище календаря"],
+  ["com.android.providers.userdictionary", "Keyboard dictionary", "Словарь клавиатуры"],
+  ["com.android.se", "NFC secure element", "Защищённый модуль NFC"],
+  ["com.android.smspush", "SMS push messages", "SMS push-сообщения"],
+  ["com.android.statementservice", "Checking which app opens links", "Проверка, какое приложение открывает ссылки"],
+  ["com.android.vpndialogs", "VPN", "VPN"],
+  ["com.android.wallpaperbackup", "Wallpaper backup", "Копия обоев"],
+  ["com.baidu.map.location", "Baidu location", "Геолокация Baidu"],
+  ["com.custom.bluetooth", "Maker’s Bluetooth extra", "Дополнение Bluetooth от производителя"],
+  ["com.example", "Factory auto dialer", "Заводской автодозвон"],
+  ["com.example.call", "Firmware update from SD card", "Обновление прошивки с SD-карты"],
+  ["com.mediatek.atmwifimeta", "Factory Wi-Fi test", "Заводской тест Wi-Fi"],
+  ["com.mediatek.calendarimporter", "Calendar import", "Импорт календаря"],
+  ["com.mediatek.callrecorder", "Call recorder", "Запись звонков"],
+  ["com.mediatek.engineermode", "Engineer menu", "Инженерное меню"],
+  ["com.mediatek.lbs.em2.ui", "Location engineer menu", "Инженерное меню геолокации"],
+  ["com.mediatek.location.lppe.main", "Cellular location assistance", "Геолокация через сотовую сеть"],
+  ["com.mediatek.location.mtknlp", "Network location", "Местоположение по сети"],
+  ["com.mediatek.mms.appservice", "MediaTek MMS", "MMS от MediaTek"],
+  ["com.mediatek.nlpservice", "MediaTek network location", "Геолокация по сети MediaTek"],
+  ["com.mediatek.ygps", "GPS test", "Тест GPS"],
+  ["com.teksun.factorytest", "Factory test", "Заводской тест"]
+];
+var svc = '';
 var ACTIONS = ['108', '103', '100', '116', '0'];
 var DEFAULT = ['108', '100'];
 var HOLD_MS = 900;
@@ -241,6 +281,7 @@ function batLabel() {
   if (!bat) return '\u2014';
   return (bat.status === 'Charging' ? '+' : '') + bat.ma + ' mA \u00b7 ' + (bat.mv / 1000).toFixed(2) + ' V \u00b7 ' + Math.round(bat.temp / 10) + ' \u00b0C';
 }
+function loadServices() { svc = run('services', 'status'); }
 function chgLabel(v) { return v === 'off' ? t('chgoff') : v + '%'; }
 function animLabel() { return ANIM_KEY[anim] ? t(ANIM_KEY[anim]) : anim + '\u00d7'; }
 function loadAnim() {
@@ -266,6 +307,8 @@ function render() {
     var m = row.getAttribute('data-m');
     row.querySelector('.radio').className = m === pow.preset ? 'radio on' : 'radio';
   });
+  el('svcrow').querySelector('.sw').className = svc === '1' ? 'sw on' : svc === '0' ? 'sw' : 'sw na';
+  el('svccount').textContent = SVC.length;
   el('volval').textContent = t('vol_' + vol.mode);
   el('vollive').textContent = vol.stopped ? ' (' + t('wheel_stopped') + ')' : '';
   el('lockrow').querySelector('.sw').className = vol.lock ? 'sw on' : 'sw';
@@ -353,7 +396,7 @@ function savePower(mode) {
 function showAll() {
   each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
   stopHold();
-  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadVolume(); loadHeadphones(); loadBattery();
+  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadVolume(); loadHeadphones(); loadBattery(); loadServices();
   pow.applied = false; loadPower();
   render();
   window.scrollTo(0, 0);
@@ -477,6 +520,31 @@ el('animrow').onclick = function () {
     };
     menu.appendChild(o);
   });
+  el('shade').style.display = 'flex';
+};
+el('svcrow').querySelector('.sw').onclick = function () {
+  if (svc !== '0' && svc !== '1') return;
+  var next = svc === '1' ? '0' : '1';
+  svc = ''; sysmsg = 'svc_busy'; render();
+  // the script takes a while and ksu.exec blocks: let the message be drawn first
+  setTimeout(function () {
+    sysmsg = run('services', 'set ' + next) === 'ok' ? '' : 'failed';
+    loadServices(); render();
+  }, 80);
+};
+el('svclist').onclick = function () {
+  var menu = el('menu');
+  menu.textContent = '';
+  SVC.forEach(function (s) {
+    var o = document.createElement('div'), p = document.createElement('div');
+    o.className = 'opt';
+    o.textContent = s[lang === 'ru' ? 2 : 1];
+    p.className = 'sub';
+    p.textContent = s[0];
+    o.appendChild(p);
+    menu.appendChild(o);
+  });
+  menu.scrollTop = 0;
   el('shade').style.display = 'flex';
 };
 el('shade').onclick = function (e) { if (e.target === el('shade')) el('shade').style.display = 'none'; };

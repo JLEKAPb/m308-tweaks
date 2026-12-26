@@ -69,6 +69,9 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 - USB DAC mode: not possible with the stock kernel (3.18.119, checked 2026-12-25 with `tools/check_usbdac.sh`). `/proc/config.gz` has only `USB_F_AUDIO_SRC` (sends sound out, the opposite direction), no `F_UAC1` / `F_UAC2`, and no such symbols. The script's `mkdir` test proves nothing here: there is no configfs gadget directory.
 
+- "Disable Unnecessary Services" (`services.sh`): the list is the set that was disabled on the player on 2026-12-26 (`pm list packages -d`); music, SD card and normal use worked. The switch itself is not verified on the player yet. Off brings back every app of the list, also ones disabled by hand before.
+- `pm disable-user` is saved with a delay: `adb reboot` right after it loses the change. Reboot with `svc power reboot`.
+
 ## Decisions of the owner
 
 - Releases: tag `v0.NN-beta`, title "0.NN beta" (alpha up to 0.31). The APK is signed only on the owner's computer, so the release is made there with `gh release create`, notes taken from `CHANGELOG.md`. 0.32 beta was handed to the owner on 2026-12-24; check that the tag exists before adding to 0.32.
