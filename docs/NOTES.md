@@ -74,7 +74,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 ## Decisions of the owner
 
-- Releases: tag `v0.NN-beta`, title "0.NN beta" (alpha up to 0.31). The APK is signed only on the owner's computer, so the release is made there with `gh release create`, notes taken from `CHANGELOG.md`. 0.32 beta was handed to the owner on 2026-12-24; check that the tag exists before adding to 0.32.
+- Releases: versions go 0.4, 0.5, 0.6 and so on since 0.4 (2026-12-26); `versionCode` is 40, 50, 60 and must grow. Tag `v0.N-beta`, title "0.N beta" (alpha up to 0.31). The APK is signed only on the owner's computer, so the release is made there with `gh release create`, notes taken from `CHANGELOG.md`. 0.32 beta was handed to the owner on 2026-12-24; check that the tag exists before adding to 0.32.
 - App icon: three faders with copper knobs (the colour of the volume wheel) on a black squircle with a copper outline. PNG files only in `res/mipmap-*`, the generator script is not kept.
 - Panel labels: "Remove Volume Icon", "Remove Battery Icon". No "Saved. Reboot to apply." message.
 - The button "hold" action was removed on purpose (0.30), do not bring it back.
