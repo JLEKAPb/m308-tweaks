@@ -86,7 +86,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 ## Swipe down
 
-- `touch/M308SwipeDown` in the launcher broadcasts to `local.m308.tweaks/.ExpandShade`; the app has `EXPAND_STATUS_BAR`. The launcher cannot get the permission itself: its manifest must stay byte-identical.
+- `touch/M308SwipeDown` in the launcher (switch `pref_m308_swipe_down`, default on, read at each touch) broadcasts to `local.m308.tweaks/.ExpandShade`; the app has `EXPAND_STATUS_BAR`. The launcher cannot get the permission itself: its manifest must stay byte-identical.
 
 ## Launcher (Home settings)
 

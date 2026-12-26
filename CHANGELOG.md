@@ -3,7 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
-- Launcher: swipe down on the Home screen opens the notification shade
+- Launcher: swipe down on the Home screen opens the notification shade (switch "Swipe down for notifications" in Home settings, on by default)
 - Fix: the light (dark theme off) launcher now has the same Home settings features as the dark one
 - Buttons: "Pocket lock": with the screen off the Up and Down buttons and the volume wheel do nothing, Power works as usual
 - Sound: "Headphones plugged in": nothing, open Poweramp, or open it and play
