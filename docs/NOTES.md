@@ -74,6 +74,8 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 - Frozen picture after screen on (old bug of the player, every app): touches work, the app gets them (media state changes), but HWUI frame count and SurfaceFlinger flips stand still; window manager says ON / HAS_DRAWN / not stopped, vsync runs. Not the CPU profile, not HW overlays. `wm overscan 0,0,0,1` then `reset` unfreezes it (confirmed on the player). Likely cause (unproven): the app misses the display state change and still thinks it is off. `screen.sh` does the overscan step on every screen on (events log `screen_toggled` / `power_screen_state`); the watcher fires on the player (`screen.log` written, 2026-12-26); whether the freeze is gone in daily use is still to be seen.
 
+- Freeze root cause not found (2026-12-26, static reading of the firmware's `services.vdex` and `boot-framework.vdex`): `ViewRootImpl.performDraw` skips drawing when its `mDisplayState` is OFF; the display listener, `DisplayManagerGlobal`, `DisplayInfo.copyFrom`, `LogicalDisplay` and the event delivery in `DisplayManagerService` showed nothing unlike AOSP. "The app missed the state change" stays a guess. vdex files hold compact dex: baksmali's command line refuses it, `new CDexBackedDexFile(...)` + `Baksmali.disassembleDexFile` from a small Java program works.
+
 ## Decisions of the owner
 
 - Releases: versions go 0.4, 0.5, 0.6 and so on since 0.4 (2026-12-26); `versionCode` is 40, 50, 60 and must grow. Tag `v0.N-beta`, title "0.N beta" (alpha up to 0.31). The APK is signed only on the owner's computer, so the release is made there with `gh release create`, notes taken from `CHANGELOG.md`. 0.32 beta was handed to the owner on 2026-12-24; check that the tag exists before adding to 0.32.
