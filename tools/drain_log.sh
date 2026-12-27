@@ -1,0 +1,77 @@
+#!/system/bin/sh
+# drain_log.sh            start (copied to /data/adb/service.d/ it also starts at every boot)
+# drain_log.sh collect    print the log
+# drain_log.sh remove     stop and delete everything
+# A quiet log for the idle battery drain: one line per battery percent. When a percent goes fast while the
+# player was not used, it adds what held it awake and which processes ran. It samples only while the
+# player is awake anyway and never wakes it.
+D=${M308_OUT:-/data/adb/m308_drainlog}
+WS=${M308_WS:-/sys/kernel/debug/wakeup_sources}
+PROC=${M308_PROC:-/proc}
+PS=${M308_PS:-/sys/class/power_supply}
+REG=${M308_REG:-/sys/class/regulator}
+LCD=${M308_LCD:-/sys/class/leds/lcd-backlight/brightness}
+SELF=${M308_SELF:-/data/adb/service.d/m308-drainlog.sh}
+FAST=40     # minutes per percent: the good idle state takes about 130, the bad one about 20
+
+sources() { awk 'NR>1 && NF>=10 { n=$1; for (i=2;i<=NF-9;i++) n=n "_" $i; print n, $(NF-3), $(NF-6) }' "$WS" 2>/dev/null; }
+procs() {
+    for p in "$PROC"/[0-9]*; do
+        line=$(cat $p/stat 2>/dev/null) || continue
+        c=${line#*(}; c=$(echo "${c%)*}" | tr ' ' '_')
+        set -- ${line##*) }
+        echo "${p##*/}:$c $((${12} + ${13}))"
+    done
+}
+vldo() { for r in $REG/*; do [ "$(cat $r/name 2>/dev/null)" = vldo28_1 ] && cat $r/state; done; }
+playing() { dumpsys power 2>/dev/null | grep -q AudioMix; }
+plugged() { [ "$(cat $PS/usb/online 2>/dev/null)" = 1 ] || [ "$(cat $PS/ac/online 2>/dev/null)" = 1 ]; }
+snap() { sources > "$D/ws"; procs > "$D/pr"; }
+details() {
+    echo "  held (seconds, wakeups, name):"
+    sources | awk -v old="$D/ws" 'BEGIN { while ((getline l < old) > 0) { split(l,a," "); t[a[1]]+=a[2]; w[a[1]]+=a[3] } }
+        { T[$1]+=$2; W[$1]+=$3 }
+        END { for (n in T) { s=int((T[n]-t[n])/1000); k=W[n]-w[n]; if (s>5 || k>20) print "   ", s, k, n } }' | sort -k1,1nr -k2,2nr | head -n 6
+    echo "  processes (cpu seconds):"
+    procs | awk -v old="$D/pr" 'BEGIN { while ((getline l < old) > 0) { split(l,a," "); t[a[1]]=a[2] } }
+        { s=int(($2 - t[$1])/100); if (s>2) print "   ", s, $1 }' | sort -k1,1nr | head -n 6
+}
+
+loop() {
+    cap=$(cat $PS/battery/capacity); t0=$(date +%s); used=0 n=0 first=1
+    snap
+    while :; do
+        sleep 10
+        n=$((n+1))
+        { [ "$(cat $LCD 2>/dev/null)" != 0 ] || plugged; } && used=1
+        [ $((n % 6)) = 0 ] && playing && used=1
+        c=$(cat $PS/battery/capacity)
+        [ "$c" = "$cap" ] && continue
+        min=$(( ($(date +%s) - t0) / 60 ))
+        playing && used=1
+        echo "$(date '+%m-%d %H:%M') battery=$c min=$min used=$used vldo28_1=$(vldo)" >> "$D/log"
+        # the first percent after the start is only partly measured
+        [ $first = 0 ] && [ $used = 0 ] && [ "$c" -lt "$cap" ] && [ $min -lt $FAST ] && details >> "$D/log"
+        tail -n 600 "$D/log" > "$D/tmp" && mv "$D/tmp" "$D/log"
+        cap=$c t0=$(date +%s) used=0 first=0
+        snap
+    done
+}
+
+stop() {
+    p=$(cat "$D/pid" 2>/dev/null)
+    [ -n "$p" ] && grep -q drain "/proc/$p/cmdline" 2>/dev/null && kill "$p"
+}
+
+case "$1" in
+    loop) loop ;;
+    collect)
+        stop_info=running; p=$(cat "$D/pid" 2>/dev/null); [ -n "$p" ] && [ -d "/proc/$p" ] || stop_info=stopped
+        echo "logger $stop_info"; tail -n 150 "$D/log" 2>/dev/null ;;
+    remove) stop; rm -rf "$D"; rm -f "$SELF"; echo removed ;;
+    *)
+        mkdir -p "$D" || exit 1
+        stop
+        setsid sh "$0" loop </dev/null >/dev/null 2>&1 &
+        echo $! > "$D/pid" ;;
+esac
