@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
+- "Disable Unnecessary Services" also disables 12 more stock apps (Google backup, sync and setup extras, HTML viewer, live wallpapers), 43 in all; Google Play stays. If the switch was on, turn it on again
 - System: "Fix frozen screen" (on by default): the picture no longer stays frozen after the screen is turned on
 
 ## 0.4 (December)
