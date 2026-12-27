@@ -120,6 +120,6 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 ## Open
 
-- The cause of the idle battery drain overnight is not found yet. Reading the background scripts showed nothing obvious (2026-12-27); measure a night with `tools/check_drain.sh before` / `after` (auto power off switched off).
+- The cause of the idle battery drain overnight is not found yet. The owner already tested with the module scripts off: it is not caused by the app, do not start there again. Measure a night with `tools/check_drain.sh before` / `after` (auto power off switched off).
 - "Disable Google services" (`services.sh ... google`, 2026-12-27): vending, gms, gsf. WebView is never touched (the app runs in it). The owner has these removed already, so disabling and restoring them is not verified on a player.
 - "Disable Google services": tested by the owner on the player (2026-12-27), no problems, no popups. This replaces "not verified" above.
