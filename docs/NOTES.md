@@ -121,3 +121,4 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 ## Open
 
 - The cause of the idle battery drain overnight is not found yet.
+- "Disable Google services" (`services.sh ... google`, 2026-12-27): vending, gms, gsf. WebView is never touched (the app runs in it). The owner has these removed already, so disabling and restoring them is not verified on a player.

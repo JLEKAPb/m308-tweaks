@@ -92,6 +92,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   <div class="card">
     <div class="row" id="svcrow"><div><div data-t="svc_on"></div><div class="sub" data-t="svc_desc"></div></div><div class="sw na"></div></div>
     <div class="row" id="svclist"><div data-t="svc_list"></div><div class="val" id="svccount"></div></div>
+    <div class="row" id="gglrow"><div><div data-t="ggl_on"></div><div class="sub" data-t="ggl_desc"></div></div><div class="sw na"></div></div>
   </div>
   <div class="hint" id="sysmsg"></div>
 </div>
@@ -155,7 +156,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
-    failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', scrfix_d: 'Redraws the picture when the screen turns on', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
+    failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', scrfix_d: 'Redraws the picture when the screen turns on', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', ggl_on: 'Disable Google services', ggl_desc: 'Google Play, Play services and Google framework. Apps that need them will not work', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
@@ -175,7 +176,7 @@ var TEXT = {
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', theme_on: 'Включить тёмную тему', statusbar: 'Статус-бар', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     sound: 'Звук',
-    failed: 'Не удалось сохранить', screen: 'Экран', scrfix: 'Исправить зависание экрана', scrfix_d: 'Перерисовывает картинку при включении экрана', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
+    failed: 'Не удалось сохранить', screen: 'Экран', scrfix: 'Исправить зависание экрана', scrfix_d: 'Перерисовывает картинку при включении экрана', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', ggl_on: 'Отключить сервисы Google', ggl_desc: 'Google Play, сервисы и фреймворк Google. Приложения, которым они нужны, перестанут работать', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
     hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',
@@ -240,7 +241,7 @@ var SVC = [
   ["com.mediatek.ygps", "GPS test", "Тест GPS"],
   ["com.teksun.factorytest", "Factory test", "Заводской тест"]
 ];
-var svc = '';
+var svc = '', ggl = '';
 var ACTIONS = ['108', '103', '100', '116', '0'];
 var DEFAULT = ['108', '100'];
 var HOLD_MS = 900;
@@ -302,7 +303,7 @@ function loadScreen() {
   var r = run('screen', 'status').split(/\s+/);
   scr.on = r[0]; scr.stopped = r[1] === 'stopped';
 }
-function loadServices() { svc = run('services', 'status'); }
+function loadServices() { svc = run('services', 'status'); ggl = run('services', 'status google'); }
 function chgLabel(v) { return v === 'off' ? t('chgoff') : v + '%'; }
 function animLabel() { return ANIM_KEY[anim] ? t(ANIM_KEY[anim]) : anim + '\u00d7'; }
 function loadAnim() {
@@ -330,6 +331,7 @@ function render() {
   });
   el('svcrow').querySelector('.sw').className = svc === '1' ? 'sw on' : svc === '0' ? 'sw' : 'sw na';
   el('svccount').textContent = SVC.length;
+  el('gglrow').querySelector('.sw').className = ggl === '1' ? 'sw on' : ggl === '0' ? 'sw' : 'sw na';
   el('scrrow').querySelector('.sw').className = scr.on === '1' ? 'sw on' : scr.on === '0' ? 'sw' : 'sw na';
   el('scrlive').textContent = scr.on === '1' && scr.stopped ? ' (' + t('wheel_stopped') + ')' : '';
   el('volval').textContent = t('vol_' + vol.mode);
@@ -552,6 +554,15 @@ el('svcrow').querySelector('.sw').onclick = function () {
   // the script takes a while and ksu.exec blocks: let the message be drawn first
   setTimeout(function () {
     sysmsg = run('services', 'set ' + next) === 'ok' ? '' : 'failed';
+    loadServices(); render();
+  }, 80);
+};
+el('gglrow').querySelector('.sw').onclick = function () {
+  if (ggl !== '0' && ggl !== '1') return;
+  var next = ggl === '1' ? '0' : '1';
+  ggl = ''; sysmsg = 'svc_busy'; render();
+  setTimeout(function () {
+    sysmsg = run('services', 'set ' + next + ' google') === 'ok' ? '' : 'failed';
     loadServices(); render();
   }, 80);
 };

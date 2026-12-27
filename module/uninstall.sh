@@ -23,16 +23,20 @@ rm -f "\$0"
 EOS
     chmod 0755 "$SVCD/m308_cleanup.sh"
 fi
-# Apps switched off by "Disable Unnecessary Services": the package manager is not up yet either
-if [ "$(cat "$DATA/services.conf" 2>/dev/null)" = 1 ]; then
-    d=$(dirname "$0")
+# Apps switched off by "Disable Unnecessary Services" and "Disable Google services": the package manager
+# is not up yet either
+d=$(dirname "$0")
+apps=
+[ "$(cat "$DATA/services.conf" 2>/dev/null)" = 1 ] && apps=$(sh "$d/services.sh" list)
+[ "$(cat "$DATA/google.conf" 2>/dev/null)" = 1 ] && apps="$apps $(sh "$d/services.sh" list google)"
+if [ -n "$apps" ]; then
     mkdir -p "$SVCD"
     cat > "$SVCD/m308_services.sh" <<EOS
 #!/system/bin/sh
 n=0
 while [ "\$(getprop sys.boot_completed)" != 1 ] && [ \$n -lt 120 ]; do sleep 2; n=\$((n+1)); done
 sleep 10
-for p in $(sh "$d/services.sh" list); do
+for p in $(echo $apps); do
     cmd package install-existing \$p >/dev/null 2>&1
     pm enable \$p >/dev/null 2>&1
 done

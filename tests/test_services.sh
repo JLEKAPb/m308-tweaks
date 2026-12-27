@@ -51,5 +51,19 @@ svc set 1 >/dev/null
 M308_DATA="$T/data" sh "$module_dir/uninstall.sh"
 check "uninstall leaves a restore script" "$(sh -n "$T/svcd/m308_services.sh" && grep -c 'com.example.call' "$T/svcd/m308_services.sh")" "1"
 
+for p in com.android.vending com.google.android.gms com.google.android.webview; do echo on > "$T/pkg/$p"; done
+svc set 0 >/dev/null
+check "google: some enabled" "$(svc status google)" "0"
+check "google: switch on" "$(svc set 1 google)" "ok"
+check "google apps disabled" "$(get com.android.vending) $(get com.google.android.gms)" "off off"
+check "webview and other apps stay" "$(get com.google.android.webview) $(get com.example)" "on on"
+check "main switch is separate" "$(svc status) $(cat "$T/data/services.conf")" "0 0"
+rm -f "$T/svcd/m308_services.sh"
+M308_DATA="$T/data" sh "$module_dir/uninstall.sh"
+check "uninstall restores google only" "$(grep -c 'com.google.android.gms' "$T/svcd/m308_services.sh") $(grep -c 'com.example' "$T/svcd/m308_services.sh")" "1 0"
+mkdir -p "$T/data"
+check "google: switch off" "$(svc set 0 google) $(get com.android.vending)" "ok on"
+check "unknown group" "$(svc set 1 other)" "bad"
+
 echo "=== Results: $PASS passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]
