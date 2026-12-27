@@ -18,8 +18,8 @@ sources() { awk 'NR>1 && NF>=10 { n=$1; for (i=2;i<=NF-9;i++) n=n "_" $i; print 
 procs() {
     for p in "$PROC"/[0-9]*; do
         line=$(cat $p/stat 2>/dev/null) || continue
-        c=${line#*(}; c=$(echo "${c%)*}" | tr ' ' '_')
-        set -- ${line##*) }
+        c=${line#*\(}; c=$(echo "${c%\)*}" | tr ' ' '_')
+        set -- ${line##*\) }
         echo "${p##*/}:$c $((${12} + ${13}))"
     done
 }

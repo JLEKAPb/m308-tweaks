@@ -25,6 +25,16 @@ for shfile in "$MODULE_DIR"/charge.sh "$MODULE_DIR"/power.sh "$MODULE_DIR"/tweak
 done
 echo ""
 
+# the player runs these with mksh, which reads some patterns differently from bash
+if command -v mksh >/dev/null 2>&1; then
+    for shfile in "$MODULE_DIR"/*.sh "$PROJECT_DIR"/tools/*.sh; do
+        head -n 1 "$shfile" | grep -q bash && continue
+        mksh -n "$shfile" || { echo "  FAIL: mksh $(basename "$shfile")"; ERRORS=$((ERRORS + 1)); }
+    done
+else
+    echo "  WARNING: mksh not installed, Android shell syntax not checked"
+fi
+
 # Check for invalid quoted script execution with arguments inside quotes: sh "[^"]*\.sh [a-z]
 echo "Checking for quoted script arguments in module/*.sh..."
 for shfile in "$MODULE_DIR"/*.sh; do

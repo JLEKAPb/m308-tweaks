@@ -15,8 +15,8 @@ procs() {
     for p in "$PROC"/[0-9]*; do
         c=$(tr '\0' ' ' < $p/cmdline 2>/dev/null | cut -c1-60 | tr ' ' '_')
         line=$(cat $p/stat 2>/dev/null) || continue
-        [ -n "$c" ] || { c=${line#*(}; c=$(echo "${c%)*}" | tr ' ' '_'); }
-        set -- ${line##*) }
+        [ -n "$c" ] || { c=${line#*\(}; c=$(echo "${c%\)*}" | tr ' ' '_'); }
+        set -- ${line##*\) }
         echo "${p##*/} $((${12} + ${13})) $c"
     done
 }
