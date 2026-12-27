@@ -49,9 +49,11 @@ loop() {
         [ "$c" = "$cap" ] && continue
         min=$(( ($(date +%s) - t0) / 60 ))
         playing && used=1
-        echo "$(date '+%m-%d %H:%M') battery=$c min=$min used=$used vldo28_1=$(vldo)" >> "$D/log"
+        # after deep sleep several percents arrive at once, so judge the time per percent
+        drop=$((cap - c)); per=$min; [ $drop -gt 1 ] && per=$((min / drop))
+        echo "$(date '+%m-%d %H:%M') battery=$c drop=$drop min=$min used=$used vldo28_1=$(vldo)" >> "$D/log"
         # the first percent after the start is only partly measured
-        [ $first = 0 ] && [ $used = 0 ] && [ "$c" -lt "$cap" ] && [ $min -lt $FAST ] && details >> "$D/log"
+        [ $first = 0 ] && [ $used = 0 ] && [ $drop -gt 0 ] && [ $per -lt $FAST ] && details >> "$D/log"
         tail -n 600 "$D/log" > "$D/tmp" && mv "$D/tmp" "$D/log"
         cap=$c t0=$(date +%s) used=0 first=0
         snap
