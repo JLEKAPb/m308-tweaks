@@ -3,7 +3,6 @@
 # 1 = the apps below are disabled for the user, 0 = all of them are back. The page shows the same list
 # with descriptions (SVC in index.html, tests/test_services.sh keeps the two equal).
 # This set ran disabled on the owner's player (2026-12-26): music, the SD card and the app itself worked.
-# com.mediatek.schpwronoff was added on 2026-12-27 and has not run disabled on the player yet.
 DATA=${M308_DATA:-/data/adb/m308_tweaks}
 LIST="com.android.backupconfirm com.android.bluetoothmidiservice com.android.calllogbackup
 com.android.certinstaller com.android.companiondevicemanager com.android.emergency
@@ -13,7 +12,7 @@ com.android.statementservice com.android.vpndialogs com.android.wallpaperbackup 
 com.custom.bluetooth com.example com.example.call com.mediatek.atmwifimeta
 com.mediatek.calendarimporter com.mediatek.callrecorder com.mediatek.engineermode
 com.mediatek.lbs.em2.ui com.mediatek.location.lppe.main com.mediatek.location.mtknlp
-com.mediatek.mms.appservice com.mediatek.nlpservice com.mediatek.schpwronoff com.mediatek.ygps com.teksun.factorytest"
+com.mediatek.mms.appservice com.mediatek.nlpservice com.mediatek.ygps com.teksun.factorytest"
 
 # "package:NAME" lines; $1: -e enabled, -u also the ones removed for the user, empty = installed
 pkgs() { pm list packages $1 2>/dev/null; }
