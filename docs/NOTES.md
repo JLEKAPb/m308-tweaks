@@ -123,3 +123,12 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - The cause of the idle battery drain overnight is not found yet. The owner already tested with the module scripts off: it is not caused by the app, do not start there again. Measure a night with `tools/check_drain.sh before` / `after` (auto power off switched off).
 - "Disable Google services" (`services.sh ... google`, 2026-12-27): vending, gms, gsf. WebView is never touched (the app runs in it). The owner has these removed already, so disabling and restoring them is not verified on a player.
 - "Disable Google services": tested by the owner on the player (2026-12-27), no problems, no popups. This replaces "not verified" above.
+
+## Night drain (measured by the owner with another chat, recorded 2026-12-27)
+
+- Bad state: about 40-50 mA with the screen off (1 % in 15-22 min). Good state: about 6 mA (1 % in 2 h 11-19 min).
+- Good goes with the regulator `vldo28_1` being enabled. What enables it is unknown.
+- It switches to good by itself 5-140 min after boot, on some boots not at all (one whole night, 8 h 45 min, stayed bad). Happens without the cable.
+- In the good night the CPU was awake 2.5 % of the time; the modem still talks to Android in airplane mode, without visible cost.
+- Next step: `tools/log_vldo.sh` in `/data/adb/service.d/` to catch the moment of the switch.
+
