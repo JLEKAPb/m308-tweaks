@@ -132,3 +132,4 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - In the good night the CPU was awake 2.5 % of the time; the modem still talks to Android in airplane mode, without visible cost.
 - Next step: `tools/log_vldo.sh` in `/data/adb/service.d/` to catch the moment of the switch.
 
+- 2026-12-27, 10 minute tests (`tools/find_vldo.sh`, `tools/try_vldo.sh`): none of screen, headphones, playback, wheel, Wi-Fi, Bluetooth, sensors, brightness or SD card turned `vldo28_1` on right after boot. PMIC (MT6351) register 0x0AA4 bit 1 is its enable bit in the kernel headers; setting it changes nothing measurable: awake current 54/50/47 mA with 0, 49/55/50 mA with 2. Sysfs showed `state=enabled` while the bit was 0, so the state does not follow that bit. Do not repeat the bit experiment. Current in suspend, where the drain was seen, cannot be measured in minutes. The owner does not want to run night tests.
