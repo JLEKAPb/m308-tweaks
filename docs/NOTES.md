@@ -78,7 +78,7 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 
 - Confirmed working on the player by the owner (2026-12-26): pocket lock, the headphone plug action and "Disable Unnecessary Services". This replaces the "not verified" remarks about them above.
 
-- Bluetooth receiver (`tweaks.sh set btsink`): the stock app has the sink services, switched off by `bool/profile_supported_a2dp_sink` and `..._avrcp_controller`. The patched `parts/system/app/MtkBluetooth/MtkBluetooth.apk` flips those and turns `a2dp` and `avrcp_target` off (Android 9 does not run source and sink together). Sink decodes no LDAC. `/data/system/package_cache/*/MtkBluetooth-*` must be removed on every change; disabling the module in Magisk leaves it stale. Not verified on the player yet.
+- Bluetooth receiver (`tweaks.sh set btsink`): the stock app has the sink services, switched off by `bool/profile_supported_a2dp_sink` and `..._avrcp_controller`. The patched `parts/system/app/MtkBluetooth/MtkBluetooth.apk` flips those and turns `a2dp` and `avrcp_target` off (Android 9 does not run source and sink together). Sink decodes no LDAC. With `a2dp` off, stock Settings crashes on pairing (NPE in `CachedBluetoothDevice.isA2dpDevice`); `isA2dpDevice`, `isHfpDevice` and `AudioSwitchPreferenceController.findActiveDevice` are null-checked (smali) in the module's Settings APK only, so with the dark theme off the stock app can still crash. `/data/system/package_cache/*/MtkBluetooth-*` must be removed on every change; disabling the module in Magisk leaves it stale. Not verified on the player yet.
 
 ## Decisions of the owner
 
