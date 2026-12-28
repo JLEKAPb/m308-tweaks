@@ -1,6 +1,7 @@
 #!/system/bin/sh
 # drain_log.sh            start (copied to /data/adb/service.d/ it also starts at every boot)
 # drain_log.sh collect    print the log
+# drain_log.sh status     is it running, and the last lines of the log
 # drain_log.sh check      take one hardware snapshot now and say what it contains
 # drain_log.sh mark good|bad   take the snapshot by hand for a state you have seen
 # drain_log.sh remove     stop and delete everything
@@ -84,6 +85,7 @@ loop() {
     cap=$(cat $PS/battery/capacity); t0=$(date +%s); used=0 n=0 first=1
     md=$(modem)
     snap
+    echo "$(date '+%m-%d %H:%M') start battery=$cap" >> "$D/log"
     while :; do
         sleep 10
         n=$((n+1))
@@ -111,16 +113,27 @@ loop() {
     done
 }
 
-stop() {
-    p=$(cat "$D/pid" 2>/dev/null)
-    [ -n "$p" ] && grep -q drain "/proc/$p/cmdline" 2>/dev/null && kill "$p"
+# every running logger, not only the one in the pid file: two of them would write mixed lines
+loops() {
+    for f in "$PROC"/[0-9]*/cmdline; do
+        a=$(tr '\0' ' ' < "$f" 2>/dev/null)
+        case "$a" in *drain*log.sh" loop "*) f=${f%/cmdline}; echo "${f##*/}" ;; esac
+    done
 }
+stop() { for p in $(loops); do kill "$p" 2>/dev/null; done; }
 
 case "$1" in
     loop) loop ;;
     collect)
         stop_info=running; p=$(cat "$D/pid" 2>/dev/null); [ -n "$p" ] && [ -d "/proc/$p" ] || stop_info=stopped
         echo "logger $stop_info"; tail -n 80 "$D/log" 2>/dev/null; hwdiff ;;
+    status)
+        echo "now $(date '+%m-%d %H:%M') battery=$(cat $PS/battery/capacity)"
+        echo "loggers running: $(loops | wc -l | tr -d ' ')"
+        echo "modem interrupts: $(modem)"
+        grep CLDMA_AP "$PROC/interrupts" 2>/dev/null
+        echo "log lines: $(cat "$D/log" 2>/dev/null | wc -l | tr -d ' ')"
+        grep -E ' start |battery=' "$D/log" 2>/dev/null | tail -n 25 ;;
     check)
         mkdir -p "$D"; hw > "$D/hw.now"
         echo "lines per section:"; awk '{n[$1]++} END {for (k in n) print "  " k, n[k]}' "$D/hw.now"
