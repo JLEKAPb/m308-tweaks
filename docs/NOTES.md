@@ -165,3 +165,4 @@ Read this whole section and `git log` before proposing anything. The cause is NO
 - drain_log.sh now writes `modem=N` (CLDMA_AP interrupts) on every percent line and ES9018 registers (`dac` lines) into snapshots. Older good/bad snapshots have no dac lines.
 - DAC registers: player has no i2cdump/i2cget, no /dev/i2c-1 and no regmap for 1-0048, so the dac section in drain_log stays empty. Looking for attributes under es9018_platform / es9018_i2s_dump.
 - /sys/devices/platform/soc-audio/es9018-i2s1/ has codec_reg and dapm_widget: drain_log snapshots now read them (`dac` lines). deploy.sh copies module/webroot/index.html to m308-tweaks/assets/webroot/; commit that copy too, a stale one leaves the owner's tree dirty and blocks git pull.
+- Result: es9018 codec_reg is empty and dapm_widget only says `PM State: Standby`. The DAC's internal state cannot be read from the running system. Open: compare `modem=` per percent between fast and slow periods in the drain log.
