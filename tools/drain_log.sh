@@ -34,12 +34,9 @@ procs() {
         echo "${p##*/}:$c $((${12} + ${13}))"
     done
 }
-# interrupts from the modem since boot. Taken from /proc/stat: /proc/interrupts has columns only for the
-# cores that are on at the moment, so its sum jumps when a core is switched off
-modem() {
-    irq=$(awk '/CLDMA_AP/ { sub(":", "", $1); print $1; exit }' "$PROC/interrupts" 2>/dev/null)
-    [ -n "$irq" ] && awk -v i="$irq" '$1=="intr" { print $(i+3)+0; f=1 } END { if (!f) print 0 }' "$PROC/stat" 2>/dev/null || echo 0
-}
+# times the modem channels held the system awake since boot. wakeup_sources counts for all cores together;
+# the interrupt counters do not work here (/proc/interrupts hides cores that are off, /proc/stat read 0)
+modem() { awk 'NF>=10 && $1 ~ /^(ttyC[0-9]|ccci_)/ { n+=$(NF-7) } END { print n+0 }' "$WS" 2>/dev/null; }
 playing() { dumpsys power 2>/dev/null | grep -q AudioMix; }
 plugged() { [ "$(cat $PS/usb/online 2>/dev/null)" = 1 ] || [ "$(cat $PS/ac/online 2>/dev/null)" = 1 ]; }
 # what is powered and how deep the chip slept, kept for one slow and one fast percent to compare.
@@ -116,7 +113,7 @@ loop() {
 # every running logger, not only the one in the pid file: two of them would write mixed lines
 loops() {
     for f in "$PROC"/[0-9]*/cmdline; do
-        a=$(tr '\0' ' ' < "$f" 2>/dev/null)
+        a=$(tr '\0' ' ' 2>/dev/null < "$f")   # the process may be gone by now
         case "$a" in *drain*log.sh" loop "*) f=${f%/cmdline}; echo "${f##*/}" ;; esac
     done
 }
@@ -130,8 +127,8 @@ case "$1" in
     status)
         echo "now $(date '+%m-%d %H:%M') battery=$(cat $PS/battery/capacity)"
         echo "loggers running: $(loops | wc -l | tr -d ' ')"
-        echo "modem interrupts: $(modem)"
-        grep CLDMA_AP "$PROC/interrupts" 2>/dev/null
+        echo "modem counter: $(modem)"
+        awk 'NF>=10 && $1 ~ /^(ttyC[0-9]|ccci_)/ && $(NF-7)>0 { print "  " $1, $(NF-7) }' "$WS" 2>/dev/null
         echo "log lines: $(cat "$D/log" 2>/dev/null | wc -l | tr -d ' ')"
         grep -E ' start |battery=' "$D/log" 2>/dev/null | tail -n 25 ;;
     check)
