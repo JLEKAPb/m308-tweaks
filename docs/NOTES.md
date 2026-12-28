@@ -118,28 +118,44 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - The "Night Light is on" card is switched off the same way in `NightDisplayCondition.refreshState()` (not verified on the player yet).
 - Also suggested for disabling, not confirmed as done: `com.android.providers.calendar`, `com.android.managedprovisioning`, `com.android.smspush`, `com.android.se`.
 
-## Open
+## Google services switch
 
-- The cause of the idle battery drain overnight is not found yet. The owner already tested with the module scripts off: it is not caused by the app, do not start there again. Measure a night with `tools/check_drain.sh before` / `after` (auto power off switched off).
-- "Disable Google services" (`services.sh ... google`, 2026-12-27): vending, gms, gsf. WebView is never touched (the app runs in it). The owner has these removed already, so disabling and restoring them is not verified on a player.
-- "Disable Google services": tested by the owner on the player (2026-12-27), no problems, no popups. This replaces "not verified" above.
+- "Disable Google services" (`services.sh ... google`): vending, gms, gsf; WebView is never touched. Tested by the owner on the player (2026-12-27): no problems, no popups.
 
-## Night drain (measured by the owner with another chat, recorded 2026-12-27)
+## Idle drain: everything known (the open problem)
 
-- Bad state: about 40-50 mA with the screen off (1 % in 15-22 min). Good state: about 6 mA (1 % in 2 h 11-19 min).
-- Good goes with the regulator `vldo28_1` being enabled. What enables it is unknown.
-- It switches to good by itself 5-140 min after boot, on some boots not at all (one whole night, 8 h 45 min, stayed bad). Happens without the cable.
-- In the good night the CPU was awake 2.5 % of the time; the modem still talks to Android in airplane mode, without visible cost.
-- Next step: `tools/log_vldo.sh` in `/data/adb/service.d/` to catch the moment of the switch.
+Read this whole section and `git log` before proposing anything. The cause is NOT found.
 
-- 2026-12-27, 10 minute tests (`tools/find_vldo.sh`, `tools/try_vldo.sh`): none of screen, headphones, playback, wheel, Wi-Fi, Bluetooth, sensors, brightness or SD card turned `vldo28_1` on right after boot. PMIC (MT6351) register 0x0AA4 bit 1 is its enable bit in the kernel headers; setting it changes nothing measurable: awake current 54/50/47 mA with 0, 49/55/50 mA with 2. Sysfs showed `state=enabled` while the bit was 0, so the state does not follow that bit. Do not repeat the bit experiment. Current in suspend, where the drain was seen, cannot be measured in minutes. The owner does not want to run night tests.
-- Quiet log without night tests: `tools/drain_log.sh` as `/data/adb/service.d/m308-drainlog.sh` (given to the owner 2026-12-27). After a bad night run it with `collect`; `remove` uninstalls it.
-- First quiet-log result (2026-12-27): 88->82 in 115 min with the player unused (about 19 min per percent, the bad rate) while `vldo28_1` was enabled. So `vldo28_1` does not mark the bad state. The log now judges time per percent.
-- Night 2026-12-27/28, player untouched: 77 -> 41 % from 22:26 to 09:46, a steady ~19 min per percent (~45 mA). The player slept almost all the time (wakelocks held 18 s and system_server used 3 s per three hours), so this is power drawn in suspend, not apps or wakeups. The log now also keeps regulator and pin states of a slow and a fast percent to compare.
-- During that night, per the owner: no headphones, Wi-Fi and Bluetooth off, as in the earlier night tests. So none of the three is needed for the drain.
-- Audio warm-up (0.4 s of 192 kHz silence after boot, built as 0.27 on 2026-12-13, removed in d51aa23) did NOT help: `vldo28_1` stayed disabled and the drain stayed. The same commit records that the drain is identical with the module disabled. Do not propose it again. Read `git log` before proposing anything about the drain.
-- The drain log snapshot (`drain_log.sh check`) now holds sleep reports from dmesg, regulators, pins, clocks, active devices and all MT6351 registers. Compare a slow and a fast percent.
-- When the owner sees the state, snapshot it by hand: `drain_log.sh mark bad` / `mark good`; `collect` then shows the difference.
-- 2026-12-28: the percent is not reliable minute to minute: it fell 36 -> 20 in 16 minutes at idle (about 800 mA if real, so most likely the fuel gauge catching up). The log now records the voltage too. A manual `mark bad` snapshot is saved on the player.
-- First bad/good comparison (2026-12-28, `mark bad` 11:48 at 20 %, `mark good` 14:02 at 44 %): all 28 regulators identical. Differences: input level (DIN) of pins 0, 11 and 147; VCORE VOSEL 0x0608/0x060C lower in the bad state (78 vs 88, not a cause); msdc0 (eMMC) clocks on in the bad snapshot (likely momentary); fuel gauge counters (noise). Next: find what pins 0, 11, 147 are.
-- Those three pins are noise: 0 and 11 are the volume wheel (rotary-encoder, level depends on its position), 147 is the RTC 32 kHz clock output. So the comparison showed no real difference in regulators, pins or PMIC settings (apart from VCORE DVFS). The cause is not visible from what the SoC can read this way; external chips (audio, touch Hynitron, Wi-Fi) were not compared. The good snapshot rests on only about an hour without a percent change.
+### Symptom
+
+- Screen off, player untouched: about 40-50 mA (1 % in 15-22 min). Normal is about 6-7 mA (1 % in 2 h 11-19 min; "standby about 7 mA" was measured on 2026-12-09, commit 6d8af67 era).
+- The bad state starts at boot. It can switch to good by itself 5-140 min after boot; on some boots never (a whole night, 8 h 45 min, stayed bad). Happens without the cable connected since boot.
+- Seen with headphones out, Wi-Fi and Bluetooth off, airplane mode on.
+- Scale: 1 % is about 14 mAh. Playback for comparison: 100-140 mA.
+
+### Ruled out (do not repeat)
+
+- The Tweaks app and module: the drain is the same with the module disabled (d51aa23, and the owner's own tests).
+- Audio warm-up, 0.4 s of 192 kHz silence after boot (built as 0.27, removed in d51aa23, 2026-12-13): no effect.
+- `vldo28_1` as the cause or the marker. It once looked so (good state: enabled; bad: disabled; after Poweramp playback `AudioOut_D` went back from 192 to 48 kHz plus a DIRECT `AudioOut_25`; this rested on one good 15 min window and five bad ones). Later: a bad night with `vldo28_1` enabled. Setting its PMIC bit (0x0AA4 bit 1) changes nothing (awake current 54/50/47 vs 49/55/50 mA), and sysfs `state` does not follow that bit.
+- Right after boot none of screen off/on, headphones, playback, wheel, Wi-Fi, Bluetooth, sensors, brightness, SD card turns `vldo28_1` on.
+- Apps and wakeups: the player sleeps in the bad state (in three hours wakelocks held 18 s, system_server used 3-4 s of CPU). The drain is drawn in suspend.
+- RAM, stopping `ril-proxy`: irrelevant.
+
+### Other observations
+
+- Good night measured: CPU awake 17 min of 11 h 35 (2.5 %). Modem still talked in airplane mode: `ttyC0` held the system 7 min 8 s (299 times), 250 `RILJ_ACK_WL`, 259 radio-interface wakeups (every 2-3 min), about 6300 CLDMA_AP interrupts. BackgroundDexOpt ran once for 80 s. 47 suspends in the last 80 min.
+- Night 2026-12-27/28: 77 -> 41 % from 22:26 to 09:46, steady ~19 min per percent.
+- The percent can lag and then catch up: 36 -> 20 in 16 min at idle. Judge over hours, or by voltage (logged).
+- Slow/fast hardware snapshots (2026-12-28): all 28 regulators identical, no real PMIC or pin difference (pins 0/11 are the volume wheel, 147 the 32 kHz clock; VCORE VOSEL 78 vs 88 is DVFS; msdc0 clocks momentary). The good snapshot rests on only about an hour without a percent change. External chips (audio, touch Hynitron, Wi-Fi) were not compared.
+- `keys.sh` keeps the keypad on in suspend (`kpd_call_state` 2, since 2026-12-22). The drain is older (2026-12-13), so this is not its origin; its own cost was not measured.
+- The owner does not want night tests. Workaround in use: scheduled power off. The percent steps and `current_now` while awake cannot confirm a suspend fix in minutes.
+
+### Tools on hand
+
+- `tools/drain_log.sh`, installed on the player as `/data/adb/service.d/m308-drainlog.sh`: `collect`, `check`, `mark good|bad`, `remove`. A `bad` snapshot (2026-12-28 11:48) and a `good` one (14:02) are stored in `/data/adb/m308_drainlog/`.
+- `tools/check_drain.sh`, `log_vldo.sh`, `find_vldo.sh`, `try_vldo.sh`: older, one-off.
+
+### Next step (asked 2026-12-28, results not received yet)
+
+- Look at a real 3 min suspend: `dmesg -c` and `/proc/interrupts` (CLDMA, CCIF) before, cable out, screen off, then `Suspended for`, `[SPM]` lines without `swapper`, and the interrupts again. Hypothesis, not tested: the modem does not sleep and keeps the chip out of deep sleep.
