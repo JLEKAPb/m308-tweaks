@@ -33,6 +33,8 @@ procs() {
         echo "${p##*/}:$c $((${12} + ${13}))"
     done
 }
+# interrupts from the modem so far, all CPUs together
+modem() { awk '/CLDMA_AP/ { for (i=2;i<=NF;i++) { if ($i !~ /^[0-9]+$/) break; n+=$i } } END { print n+0 }' "$PROC/interrupts" 2>/dev/null; }
 playing() { dumpsys power 2>/dev/null | grep -q AudioMix; }
 plugged() { [ "$(cat $PS/usb/online 2>/dev/null)" = 1 ] || [ "$(cat $PS/ac/online 2>/dev/null)" = 1 ]; }
 # what is powered and how deep the chip slept, kept for one slow and one fast percent to compare.
@@ -42,6 +44,8 @@ hw() {
     dmesg | grep -i -E 'wake up by|debug_flag|sleep_count|\[SPM\].*(r12|r13|26M|vcore)' | tail -n 8 | sed 's/^\[[^]]*\] *//; s/^/spm /'
     for r in $REG/*; do echo "reg $(cat $r/name 2>/dev/null) $(cat $r/state 2>/dev/null) users=$(cat $r/num_users 2>/dev/null)"; done
     sed 's/^ */pin /' "$GPIO" 2>/dev/null
+    # registers of the ES9018 DAC (reading only); an error here means it does not answer, which counts too
+    command -v i2cdump >/dev/null 2>&1 && i2cdump -f -y 1 0x48 2>&1 | sed 's/^/dac /'
     for f in $CLKMGR/clk_test $CLKMGR/subsys_test $CLKMGR/pll_test; do sed 's/^/clk /' $f 2>/dev/null; done
     awk '$2>0 {print "clk", $1, "on=" $2, "rate=" $4}' "$CLKSUM" 2>/dev/null
     find "$DEVS" -name runtime_status 2>/dev/null | while read -r f; do
@@ -72,6 +76,7 @@ details() {
 
 loop() {
     cap=$(cat $PS/battery/capacity); t0=$(date +%s); used=0 n=0 first=1
+    md=$(modem)
     snap
     while :; do
         sleep 10
@@ -85,7 +90,8 @@ loop() {
         playing && used=1
         # after deep sleep several percents arrive at once, so judge the time per percent
         drop=$((cap - c)); per=$min; [ $drop -gt 1 ] && per=$((min / drop))
-        echo "$(date '+%m-%d %H:%M') battery=$c drop=$drop min=$min used=$used mv=$(cat $PS/battery/batt_vol 2>/dev/null || cat $PS/battery/voltage_now 2>/dev/null)" >> "$D/log"
+        m=$(modem)
+        echo "$(date '+%m-%d %H:%M') battery=$c drop=$drop min=$min used=$used modem=$((m - md)) mv=$(cat $PS/battery/batt_vol 2>/dev/null || cat $PS/battery/voltage_now 2>/dev/null)" >> "$D/log"
         if [ $first = 0 ] && [ $used = 0 ] && [ $drop -gt 0 ]; then
             [ $per -lt $FAST ] && hw > "$D/hw.bad"
             [ $per -ge 60 ] && hw > "$D/hw.good"
@@ -94,6 +100,7 @@ loop() {
         [ $first = 0 ] && [ $used = 0 ] && [ $drop -gt 0 ] && [ $per -lt $FAST ] && details >> "$D/log"
         tail -n 600 "$D/log" > "$D/tmp" && mv "$D/tmp" "$D/log"
         cap=$c t0=$now used=0 first=0
+        md=$m
         snap
     done
 }
