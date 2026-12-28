@@ -159,3 +159,4 @@ Read this whole section and `git log` before proposing anything. The cause is NO
 ### Next step (asked 2026-12-28, results not received yet)
 
 - Look at a real 3 min suspend: `dmesg -c` and `/proc/interrupts` (CLDMA, CCIF) before, cable out, screen off, then `Suspended for`, `[SPM]` lines without `swapper`, and the interrupts again. Hypothesis, not tested: the modem does not sleep and keeps the chip out of deep sleep.
+- Sleep check right after a reboot (2026-12-28): about 280 of 300 s suspended (three suspends: 39, 114, 128 s), woken only by EINT; CLDMA_AP 5760 since boot. So suspend itself works and is long. SPM lines (r13 0xe040000, debug_flag 0x11cff) do not show the depth. Next: the modem sleep report behind `ID_DUMP_MD_SLEEP_MODE` in dmesg.
