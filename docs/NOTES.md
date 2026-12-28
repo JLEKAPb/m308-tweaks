@@ -139,3 +139,4 @@ The version is in `module/module.prop`, `APP_MOD` in both copies of `index.html`
 - During that night, per the owner: no headphones, Wi-Fi and Bluetooth off, as in the earlier night tests. So none of the three is needed for the drain.
 - Audio warm-up (0.4 s of 192 kHz silence after boot, built as 0.27 on 2026-12-13, removed in d51aa23) did NOT help: `vldo28_1` stayed disabled and the drain stayed. The same commit records that the drain is identical with the module disabled. Do not propose it again. Read `git log` before proposing anything about the drain.
 - The drain log snapshot (`drain_log.sh check`) now holds sleep reports from dmesg, regulators, pins, clocks, active devices and all MT6351 registers. Compare a slow and a fast percent.
+- When the owner sees the state, snapshot it by hand: `drain_log.sh mark bad` / `mark good`; `collect` then shows the difference.

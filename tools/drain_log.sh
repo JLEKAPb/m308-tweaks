@@ -2,6 +2,7 @@
 # drain_log.sh            start (copied to /data/adb/service.d/ it also starts at every boot)
 # drain_log.sh collect    print the log
 # drain_log.sh check      take one hardware snapshot now and say what it contains
+# drain_log.sh mark good|bad   take the snapshot by hand for a state you have seen
 # drain_log.sh remove     stop and delete everything
 # A quiet log for the idle battery drain: one line per battery percent. When a percent goes fast while the
 # player was not used, it adds what held it awake and which processes ran. It samples only while the
@@ -18,6 +19,8 @@ PMIC=${M308_PMIC:-/sys/devices/platform/mt-pmic/pmic_access}
 CLKMGR=${M308_CLKMGR:-/proc/clkmgr}
 CLKSUM=${M308_CLKSUM:-/sys/kernel/debug/clk/clk_summary}
 DEVS=${M308_DEVS:-/sys/devices}
+WL=${M308_WL:-/sys/power}
+T=${M308_T:-1}      # seconds scale, 0 in tests
 SELF=${M308_SELF:-/data/adb/service.d/m308-drainlog.sh}
 FAST=40     # minutes per percent: the good idle state takes about 130, the bad one about 20
 
@@ -109,6 +112,20 @@ case "$1" in
         mkdir -p "$D"; hw > "$D/hw.now"
         echo "lines per section:"; awk '{n[$1]++} END {for (k in n) print "  " k, n[k]}' "$D/hw.now"
         grep '^spm' "$D/hw.now" | cut -c1-200 ;;
+    mark)
+        case "$2" in good|bad) ;; *) echo "usage: drain_log.sh mark good|bad"; exit 1 ;; esac
+        mkdir -p "$D"; rm -f "$D/hw.$2"
+        setsid sh "$0" mark-run "$2" </dev/null >/dev/null 2>&1 &
+        echo "unplug the cable and turn the screen off now; the $2 snapshot is taken in about a minute" ;;
+    mark-run)
+        # the same conditions for both marks: cable out, screen off, held awake
+        i=0; while plugged && [ $i -lt 300 ]; do sleep 1; i=$((i+1)); done
+        plugged && exit 1
+        echo m308_mark > "$WL/wake_lock"
+        sleep $((45 * T))
+        hw > "$D/hw.tmp" && mv "$D/hw.tmp" "$D/hw.$2"
+        echo "$(date '+%m-%d %H:%M') marked $2, battery=$(cat $PS/battery/capacity)" >> "$D/log"
+        echo m308_mark > "$WL/wake_unlock" ;;
     remove) stop; rm -rf "$D"; rm -f "$SELF"; echo removed ;;
     *)
         mkdir -p "$D" || exit 1
