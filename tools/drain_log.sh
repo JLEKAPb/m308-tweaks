@@ -80,9 +80,9 @@ details() {
 
 loop() {
     cap=$(cat $PS/battery/capacity); t0=$(date +%s); used=0 n=0 first=1
+    echo "$(date '+%m-%d %H:%M') start battery=$cap" >> "$D/log"
     md=$(modem)
     snap
-    echo "$(date '+%m-%d %H:%M') start battery=$cap" >> "$D/log"
     while :; do
         sleep 10
         n=$((n+1))
@@ -110,11 +110,18 @@ loop() {
     done
 }
 
-# every running logger, not only the one in the pid file: two of them would write mixed lines
+# every running logger, not only the one in the pid file: two of them would write mixed lines.
+# A logger's own $(...) child carries the same command line for a moment, so children are not counted.
 loops() {
+    all=" "
     for f in "$PROC"/[0-9]*/cmdline; do
         a=$(tr '\0' ' ' 2>/dev/null < "$f")   # the process may be gone by now
-        case "$a" in *drain*log.sh" loop "*) f=${f%/cmdline}; echo "${f##*/}" ;; esac
+        case "$a" in *drain*log.sh" loop ") f=${f%/cmdline}; all="$all${f##*/} " ;; esac
+    done
+    for p in $all; do
+        line=$(cat "$PROC/$p/stat" 2>/dev/null) || continue
+        set -- ${line##*\) }
+        case "$all" in *" $2 "*) ;; *) echo "$p" ;; esac
     done
 }
 stop() { for p in $(loops); do kill "$p" 2>/dev/null; done; }
