@@ -33,8 +33,12 @@ procs() {
         echo "${p##*/}:$c $((${12} + ${13}))"
     done
 }
-# interrupts from the modem so far, all CPUs together
-modem() { awk '/CLDMA_AP/ { for (i=2;i<=NF;i++) { if ($i !~ /^[0-9]+$/) break; n+=$i } } END { print n+0 }' "$PROC/interrupts" 2>/dev/null; }
+# interrupts from the modem since boot. Taken from /proc/stat: /proc/interrupts has columns only for the
+# cores that are on at the moment, so its sum jumps when a core is switched off
+modem() {
+    irq=$(awk '/CLDMA_AP/ { sub(":", "", $1); print $1; exit }' "$PROC/interrupts" 2>/dev/null)
+    [ -n "$irq" ] && awk -v i="$irq" '$1=="intr" { print $(i+3)+0; f=1 } END { if (!f) print 0 }' "$PROC/stat" 2>/dev/null || echo 0
+}
 playing() { dumpsys power 2>/dev/null | grep -q AudioMix; }
 plugged() { [ "$(cat $PS/usb/online 2>/dev/null)" = 1 ] || [ "$(cat $PS/ac/online 2>/dev/null)" = 1 ]; }
 # what is powered and how deep the chip slept, kept for one slow and one fast percent to compare.
