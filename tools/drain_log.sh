@@ -85,7 +85,7 @@ loop() {
         playing && used=1
         # after deep sleep several percents arrive at once, so judge the time per percent
         drop=$((cap - c)); per=$min; [ $drop -gt 1 ] && per=$((min / drop))
-        echo "$(date '+%m-%d %H:%M') battery=$c drop=$drop min=$min used=$used headphones=$(cat $HP 2>/dev/null)" >> "$D/log"
+        echo "$(date '+%m-%d %H:%M') battery=$c drop=$drop min=$min used=$used mv=$(cat $PS/battery/batt_vol 2>/dev/null || cat $PS/battery/voltage_now 2>/dev/null)" >> "$D/log"
         if [ $first = 0 ] && [ $used = 0 ] && [ $drop -gt 0 ]; then
             [ $per -lt $FAST ] && hw > "$D/hw.bad"
             [ $per -ge 60 ] && hw > "$D/hw.good"
