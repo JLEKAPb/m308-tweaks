@@ -164,3 +164,4 @@ Read this whole section and `git log` before proposing anything. The cause is NO
 - I2C chips (2026-12-28): ES9018 DAC at 1-0048, touch hyn_ts at 0-001a, chargers, mt6311, accelerometer MSA311; no I2C errors, HYN suspend/resume complete normally. DAC registers have not been compared between bad and good states yet.
 - drain_log.sh now writes `modem=N` (CLDMA_AP interrupts) on every percent line and ES9018 registers (`dac` lines) into snapshots. Older good/bad snapshots have no dac lines.
 - DAC registers: player has no i2cdump/i2cget, no /dev/i2c-1 and no regmap for 1-0048, so the dac section in drain_log stays empty. Looking for attributes under es9018_platform / es9018_i2s_dump.
+- /sys/devices/platform/soc-audio/es9018-i2s1/ has codec_reg and dapm_widget: drain_log snapshots now read them (`dac` lines). deploy.sh copies module/webroot/index.html to m308-tweaks/assets/webroot/; commit that copy too, a stale one leaves the owner's tree dirty and blocks git pull.

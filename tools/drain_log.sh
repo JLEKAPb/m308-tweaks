@@ -44,8 +44,10 @@ hw() {
     dmesg | grep -i -E 'wake up by|debug_flag|sleep_count|\[SPM\].*(r12|r13|26M|vcore)' | tail -n 8 | sed 's/^\[[^]]*\] *//; s/^/spm /'
     for r in $REG/*; do echo "reg $(cat $r/name 2>/dev/null) $(cat $r/state 2>/dev/null) users=$(cat $r/num_users 2>/dev/null)"; done
     sed 's/^ */pin /' "$GPIO" 2>/dev/null
-    # registers of the ES9018 DAC (reading only); an error here means it does not answer, which counts too
-    command -v i2cdump >/dev/null 2>&1 && i2cdump -f -y 1 0x48 2>&1 | sed 's/^/dac /'
+    # the ES9018 DAC as its audio driver shows it: registers and which parts are powered (reading only)
+    for f in "$DEVS"/platform/soc-audio/es9018-i2s1/codec_reg "$DEVS"/platform/soc-audio/es9018-i2s1/dapm_widget; do
+        [ -f "$f" ] && sed "s/^/dac ${f##*/} /" "$f" 2>&1 | head -n 120
+    done
     for f in $CLKMGR/clk_test $CLKMGR/subsys_test $CLKMGR/pll_test; do sed 's/^/clk /' $f 2>/dev/null; done
     awk '$2>0 {print "clk", $1, "on=" $2, "rate=" $4}' "$CLKSUM" 2>/dev/null
     find "$DEVS" -name runtime_status 2>/dev/null | while read -r f; do
