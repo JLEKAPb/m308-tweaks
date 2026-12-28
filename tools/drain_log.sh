@@ -11,6 +11,8 @@ PROC=${M308_PROC:-/proc}
 PS=${M308_PS:-/sys/class/power_supply}
 REG=${M308_REG:-/sys/class/regulator}
 LCD=${M308_LCD:-/sys/class/leds/lcd-backlight/brightness}
+GPIO=${M308_GPIO:-/sys/devices/virtual/misc/mtgpio/pin}
+HP=${M308_HP:-/sys/class/switch/h2w/state}
 SELF=${M308_SELF:-/data/adb/service.d/m308-drainlog.sh}
 FAST=40     # minutes per percent: the good idle state takes about 130, the bad one about 20
 
@@ -23,9 +25,19 @@ procs() {
         echo "${p##*/}:$c $((${12} + ${13}))"
     done
 }
-vldo() { for r in $REG/*; do [ "$(cat $r/name 2>/dev/null)" = vldo28_1 ] && cat $r/state; done; }
 playing() { dumpsys power 2>/dev/null | grep -q AudioMix; }
 plugged() { [ "$(cat $PS/usb/online 2>/dev/null)" = 1 ] || [ "$(cat $PS/ac/online 2>/dev/null)" = 1 ]; }
+# what is powered: regulators and pin states, kept for one slow and one fast percent to compare
+hw() {
+    for r in $REG/*; do echo "reg $(cat $r/name 2>/dev/null) $(cat $r/state 2>/dev/null)"; done
+    sed 's/^ */pin /' "$GPIO" 2>/dev/null
+}
+hwdiff() {
+    [ -f "$D/hw.good" ] && [ -f "$D/hw.bad" ] || return 0
+    echo "== hardware state, slow drain (<) against fast drain (>)"
+    awk -v bad="$D/hw.bad" 'BEGIN { while ((getline l < bad) > 0) b[l]=1 }
+        { if ($0 in b) delete b[$0]; else print "<", $0 } END { for (l in b) print ">", l }' "$D/hw.good" | head -n 40
+}
 snap() { sources > "$D/ws"; procs > "$D/pr"; }
 details() {
     echo "  held (seconds, wakeups, name):"
@@ -47,15 +59,20 @@ loop() {
         [ $((n % 6)) = 0 ] && playing && used=1
         c=$(cat $PS/battery/capacity)
         [ "$c" = "$cap" ] && continue
-        min=$(( ($(date +%s) - t0) / 60 ))
+        now=$(date +%s)
+        min=$(( (now - t0) / 60 ))
         playing && used=1
         # after deep sleep several percents arrive at once, so judge the time per percent
         drop=$((cap - c)); per=$min; [ $drop -gt 1 ] && per=$((min / drop))
-        echo "$(date '+%m-%d %H:%M') battery=$c drop=$drop min=$min used=$used vldo28_1=$(vldo)" >> "$D/log"
+        echo "$(date '+%m-%d %H:%M') battery=$c drop=$drop min=$min used=$used headphones=$(cat $HP 2>/dev/null)" >> "$D/log"
+        if [ $first = 0 ] && [ $used = 0 ] && [ $drop -gt 0 ]; then
+            [ $per -lt $FAST ] && hw > "$D/hw.bad"
+            [ $per -ge 60 ] && hw > "$D/hw.good"
+        fi
         # the first percent after the start is only partly measured
         [ $first = 0 ] && [ $used = 0 ] && [ $drop -gt 0 ] && [ $per -lt $FAST ] && details >> "$D/log"
         tail -n 600 "$D/log" > "$D/tmp" && mv "$D/tmp" "$D/log"
-        cap=$c t0=$(date +%s) used=0 first=0
+        cap=$c t0=$now used=0 first=0
         snap
     done
 }
@@ -69,7 +86,7 @@ case "$1" in
     loop) loop ;;
     collect)
         stop_info=running; p=$(cat "$D/pid" 2>/dev/null); [ -n "$p" ] && [ -d "/proc/$p" ] || stop_info=stopped
-        echo "logger $stop_info"; tail -n 150 "$D/log" 2>/dev/null ;;
+        echo "logger $stop_info"; tail -n 80 "$D/log" 2>/dev/null; hwdiff ;;
     remove) stop; rm -rf "$D"; rm -f "$SELF"; echo removed ;;
     *)
         mkdir -p "$D" || exit 1
