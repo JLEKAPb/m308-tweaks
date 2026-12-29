@@ -183,3 +183,4 @@ Read this whole section and `git log` before proposing anything. The cause is NO
 - Verified 2026-12-29 12:31 with the cable out: dac.log 'after boot: fix=1 pin=0' 83 s after boot.
 - 2026-12-29 12:30-14:22 on battery, screen off: 73 -> 72 (batterystats), reboot at 12:43 included. The drain is gone. Android 9 awk on the player fails with 'illegal jump type' on `next`: filter on the PC, not there.
 - 0.5 prepared 2026-12-29 (version, changelog); the owner builds and publishes it. The modem switch is labelled "Fix modem drain" at the owner's request, although measurements did not show the modem as a drain cause.
+- Owner, 2026-12-29: the player has no SIM and no cellular service; the maker just left the modem running. Turning it off loses nothing, no warning needed in the UI.
