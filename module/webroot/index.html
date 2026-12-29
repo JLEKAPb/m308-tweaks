@@ -112,6 +112,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   <h2 data-t="batt"></h2>
   <div class="card">
     <div class="row" id="chgrow"><div><span data-t="chglimit"></span><span id="chglive" style="font-size:13px;color:#888"></span></div><div class="val" id="chgval"></div></div>
+    <div class="row" id="dacrow"><div><div><span data-t="dacfix"></span><span id="daclive" style="font-size:13px;color:#888"></span></div><div class="sub" data-t="dacfix_d"></div></div><div class="sw na"></div></div>
     <div class="row"><div data-t="batnow"></div><div id="batval" style="color:#aaa"></div></div>
   </div>
 
@@ -157,7 +158,7 @@ var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
     failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', scrfix_d: 'Redraws the picture when the screen turns on', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', ggl_on: 'Disable Google services', ggl_desc: 'Google Play, Play services and Google framework. Apps that need them will not work', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
-    hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
+    hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', dacfix: 'Fix idle drain', dacfix_d: 'After a reboot the headphone DAC stays powered and drains the battery. Turns it off. Switching this off applies after a reboot', dac_on: 'DAC powered', dac_off: 'DAC off', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
     p_bat: 'Max battery', p_bat_d: 'powersave — lowest frequency',
@@ -177,7 +178,7 @@ var TEXT = {
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', theme_on: 'Включить тёмную тему', statusbar: 'Статус-бар', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     sound: 'Звук',
     failed: 'Не удалось сохранить', screen: 'Экран', scrfix: 'Исправить зависание экрана', scrfix_d: 'Перерисовывает картинку при включении экрана', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', ggl_on: 'Отключить сервисы Google', ggl_desc: 'Google Play, сервисы и фреймворк Google. Приложения, которым они нужны, перестанут работать', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
-    hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
+    hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', dacfix: 'Исправить разрядку в покое', dacfix_d: 'После перезагрузки ЦАП наушников остаётся включённым и тратит заряд. Выключает его. Отключение переключателя действует после перезагрузки', dac_on: 'ЦАП включён', dac_off: 'ЦАП выключен', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',
     p_bat: 'Максимум батареи', p_bat_d: 'powersave — минимальная частота',
@@ -298,6 +299,11 @@ function batLabel() {
   if (!bat) return '\u2014';
   return (bat.status === 'Charging' ? '+' : '') + bat.ma + ' mA \u00b7 ' + (bat.mv / 1000).toFixed(2) + ' V \u00b7 ' + Math.round(bat.temp / 10) + ' \u00b0C';
 }
+var dac = { on: '', pin: '' };
+function loadDac() {
+  var r = run('dac', 'status').split(/\s+/);
+  dac.on = r[0]; dac.pin = r[1];
+}
 var scr = { on: '', stopped: false };
 function loadScreen() {
   var r = run('screen', 'status').split(/\s+/);
@@ -340,6 +346,8 @@ function render() {
   el('locklive').textContent = vol.lock && vol.stopped ? ' (' + t('wheel_stopped') + ')' : '';
   el('hpval').textContent = t('hp_' + hp.mode);
   el('hplive').textContent = hp.stopped ? ' (' + t('wheel_stopped') + ')' : '';
+  el('dacrow').querySelector('.sw').className = dac.on === '1' ? 'sw on' : dac.on === '0' ? 'sw' : 'sw na';
+  el('daclive').textContent = dac.pin === '1' ? ' (' + t('dac_on') + ')' : dac.pin === '0' ? ' (' + t('dac_off') + ')' : '';
   el('batval').textContent = batLabel();
   el('animval').textContent = animLabel();
   el('chgval').textContent = chgLabel(chg.limit);
@@ -421,7 +429,7 @@ function savePower(mode) {
 function showAll() {
   each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
   stopHold();
-  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadVolume(); loadHeadphones(); loadBattery(); loadServices(); loadScreen();
+  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadVolume(); loadHeadphones(); loadBattery(); loadServices(); loadScreen(); loadDac();
   pow.applied = false; loadPower();
   render();
   window.scrollTo(0, 0);
@@ -570,6 +578,11 @@ el('scrrow').querySelector('.sw').onclick = function () {
   if (scr.on !== '0' && scr.on !== '1') return;
   sysmsg = run('screen', 'set ' + (scr.on === '1' ? '0' : '1')) === 'ok' ? '' : 'failed';
   loadScreen(); render();
+};
+el('dacrow').querySelector('.sw').onclick = function () {
+  if (dac.on !== '0' && dac.on !== '1') return;
+  if (run('dac', 'set ' + (dac.on === '1' ? '0' : '1')) !== 'ok') return;
+  loadDac(); render();
 };
 el('svclist').onclick = function () {
   var menu = el('menu');
