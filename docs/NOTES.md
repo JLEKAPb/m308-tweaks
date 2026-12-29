@@ -180,3 +180,4 @@ Read this whole section and `git log` before proposing anything. The cause is NO
 - Verified on the player (2026-12-29): with module/dac.sh installed the pin reads 13:00000110 after boot and sound works. Left to see: percent rate over a normal day.
 - The fix has a switch (Power page, Battery card, `dac.sh set 0|1`, on by default) with a live "DAC powered/off" label, asked by the owner so that users see it works.
 - 2026-12-29 bug in dac.sh: after a real reboot with the screen off the pin was switched off only after ~50 min, because toybox `sleep` does not advance in suspend (3% lost in that time; the check with the cable in had passed). Now it holds wake lock m308_dac for the delay and writes `/data/adb/m308_tweaks/dac.log`. Any delayed action in the module needs a wake lock, and must be tried with the cable out.
+- Verified 2026-12-29 12:31 with the cable out: dac.log 'after boot: fix=1 pin=0' 83 s after boot.
