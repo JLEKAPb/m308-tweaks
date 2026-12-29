@@ -2,8 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
-## Unreleased
-- Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones; the row shows whether the DAC is powered
+## 0.5 (December)
+- Tweaks app: shorter rows without descriptions for the drain and screen fixes and the CPU profiles; the modem switch is now called "Fix modem drain" (it turns the cellular modem off, Wi-Fi and Bluetooth stay)
+- Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones
 - System: "Disable Google services": a separate switch for Google Play, Play services and the Google framework
 - "Disable Unnecessary Services" also disables 12 more stock apps (Google backup, sync and setup extras, HTML viewer, live wallpapers), 43 in all; Google Play stays. If the switch was on, turn it on again
 - System: "Fix frozen screen" (on by default): the picture no longer stays frozen after the screen is turned on

@@ -71,7 +71,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   </div>
   <h2 data-t="screen"></h2>
   <div class="card">
-    <div class="row" id="scrrow"><div><div><span data-t="scrfix"></span><span id="scrlive" style="font-size:13px;color:#888"></span></div><div class="sub" data-t="scrfix_d"></div></div><div class="sw na"></div></div>
+    <div class="row" id="scrrow"><div><div><span data-t="scrfix"></span><span id="scrlive" style="font-size:13px;color:#888"></span></div></div><div class="sw na"></div></div>
   </div>
   <h2 data-t="sbar"></h2>
   <div class="card">
@@ -112,22 +112,22 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   <h2 data-t="batt"></h2>
   <div class="card">
     <div class="row" id="chgrow"><div><span data-t="chglimit"></span><span id="chglive" style="font-size:13px;color:#888"></span></div><div class="val" id="chgval"></div></div>
-    <div class="row" id="dacrow"><div><div><span data-t="dacfix"></span><span id="daclive" style="font-size:13px;color:#888"></span></div><div class="sub" data-t="dacfix_d"></div></div><div class="sw na"></div></div>
+    <div class="row" id="dacrow"><div><div><span data-t="dacfix"></span></div></div><div class="sw na"></div></div>
     <div class="row"><div data-t="batnow"></div><div id="batval" style="color:#aaa"></div></div>
   </div>
 
   <h2><span data-t="cpupreset"></span><span id="cpulive" style="font-size:13px;color:#888;text-transform:none;font-weight:normal"></span></h2>
   <div class="card">
     <div class="row" data-m="battery">
-      <div><div data-t="p_bat"></div><div class="sub" data-t="p_bat_d"></div></div>
+      <div><div data-t="p_bat"></div></div>
       <div class="radio"></div>
     </div>
     <div class="row" data-m="default">
-      <div><div data-t="p_def"></div><div class="sub" data-t="p_def_d"></div></div>
+      <div><div data-t="p_def"></div></div>
       <div class="radio"></div>
     </div>
     <div class="row" data-m="performance">
-      <div><div data-t="p_perf"></div><div class="sub" data-t="p_perf_d"></div></div>
+      <div><div data-t="p_perf"></div></div>
       <div class="radio"></div>
     </div>
   </div>
@@ -157,19 +157,16 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 var TEXT = {
   en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
-    failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', scrfix_d: 'Redraws the picture when the screen turns on', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', ggl_on: 'Disable Google services', ggl_desc: 'Google Play, Play services and Google framework. Apps that need them will not work', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
-    hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', dacfix: 'Fix idle drain', dacfix_d: 'Turns off the headphone DAC, which stays powered after a reboot and drains the battery', dac_on: 'DAC powered', dac_off: 'DAC off', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
+    failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', ggl_on: 'Disable Google services', ggl_desc: 'Google Play, Play services and Google framework. Apps that need them will not work', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
+    hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', dacfix: 'Fix idle drain', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
-    p_bat: 'Max battery', p_bat_d: 'powersave — lowest frequency',
-    p_def: 'Default', p_def_d: 'interactive — adaptive scaling',
-    p_perf: 'Max performance', p_perf_d: 'performance — maximum frequency',
-    sbar: 'Status bar', ic_volume: 'Remove Volume Icon', ic_battery: 'Remove Battery Icon', ic_clock: 'Center clock',
+    p_bat: 'Max battery', p_def: 'Default', p_perf: 'Max performance', sbar: 'Status bar', ic_volume: 'Remove Volume Icon', ic_battery: 'Remove Battery Icon', ic_clock: 'Center clock',
     batt: 'Battery', chglimit: 'Charge limit', chgoff: 'Off',
     chg_held: 'Charging is paused now.', chg_stopped: 'Limit service is not running.',
     anim: 'Animations', animspeed: 'Animation speed', an1: 'Default', an05: 'Fast', an0: 'Fastest',
     pow_applied: 'Applied immediately and saved for boot.', pow_live: 'Current CPU: ',
-    modem: 'Modem', modem_desc: 'Disable modem (keep Wi-Fi/Bluetooth)',
+    modem: 'Modem', modem_desc: 'Fix modem drain',
     su_title: 'Setup', su_text: 'Root access is required: open Magisk, go to the Superuser tab, tap + and add Tweaks.',
     install: 'Install module', update: 'Update module', retry: 'Retry',
     su_none: 'Module is not installed.', su_old: 'Module version differs from the app.', su_noroot: 'No root access. Allow it in Magisk and retry.',
@@ -177,19 +174,16 @@ var TEXT = {
     su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
   ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', theme_on: 'Включить тёмную тему', statusbar: 'Статус-бар', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
     sound: 'Звук',
-    failed: 'Не удалось сохранить', screen: 'Экран', scrfix: 'Исправить зависание экрана', scrfix_d: 'Перерисовывает картинку при включении экрана', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', ggl_on: 'Отключить сервисы Google', ggl_desc: 'Google Play, сервисы и фреймворк Google. Приложения, которым они нужны, перестанут работать', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
-    hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', dacfix: 'Исправить разрядку в покое', dacfix_d: 'Выключает ЦАП наушников: после перезагрузки он остаётся включённым и тратит заряд', dac_on: 'ЦАП включён', dac_off: 'ЦАП выключен', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
+    failed: 'Не удалось сохранить', screen: 'Экран', scrfix: 'Исправить зависание экрана', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', ggl_on: 'Отключить сервисы Google', ggl_desc: 'Google Play, сервисы и фреймворк Google. Приложения, которым они нужны, перестанут работать', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
+    hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', dacfix: 'Исправить разрядку в покое', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
     a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
     cpupreset: 'Профиль мощности CPU',
-    p_bat: 'Максимум батареи', p_bat_d: 'powersave — минимальная частота',
-    p_def: 'Дефолтное', p_def_d: 'interactive — стандартное автоуправление',
-    p_perf: 'Максимум производительности', p_perf_d: 'performance — максимальная частота',
-    sbar: 'Статус-бар', ic_volume: 'Убрать значок громкости', ic_battery: 'Убрать значок батареи', ic_clock: 'Часы по центру',
+    p_bat: 'Максимум батареи', p_def: 'Дефолтное', p_perf: 'Максимум производительности', sbar: 'Статус-бар', ic_volume: 'Убрать значок громкости', ic_battery: 'Убрать значок батареи', ic_clock: 'Часы по центру',
     batt: 'Батарея', chglimit: 'Лимит заряда', chgoff: 'Выкл',
     chg_held: 'Сейчас зарядка на паузе.', chg_stopped: 'Служба лимита не запущена.',
     anim: 'Анимации', animspeed: 'Скорость анимаций', an1: 'По умолчанию', an05: 'Быстро', an0: 'Очень быстро',
     pow_applied: 'Применено сразу и сохранено после перезагрузки.', pow_live: 'Сейчас CPU: ',
-    modem: 'Модем', modem_desc: 'Отключить сотовый (Wi-Fi/Bluetooth остаются)',
+    modem: 'Модем', modem_desc: 'Исправить разрядку от модема',
     su_title: 'Установка', su_text: 'Нужен root-доступ: откройте Magisk, перейдите на вкладку Superuser, нажмите + и добавьте Tweaks.',
     install: 'Установить модуль', update: 'Обновить модуль', retry: 'Повторить',
     su_none: 'Модуль не установлен.', su_old: 'Версия модуля отличается от приложения.', su_noroot: 'Нет root-доступа. Разрешите его в Magisk и повторите.',
@@ -248,7 +242,7 @@ var DEFAULT = ['108', '100'];
 var HOLD_MS = 900;
 var lang = 'en', keys = DEFAULT.slice(), keyPending = ['0', '0'], sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
-var APP_MOD = '0.4';
+var APP_MOD = '0.5';
 var chg = { limit: 'off', state: '' };
 var vol = { mode: 'default', stopped: false, lock: false }, VOLS = ['default', 'faster', 'fastest'];
 var CHG = ['off', '60', '70', '80', '85', '90'];
@@ -299,10 +293,10 @@ function batLabel() {
   if (!bat) return '\u2014';
   return (bat.status === 'Charging' ? '+' : '') + bat.ma + ' mA \u00b7 ' + (bat.mv / 1000).toFixed(2) + ' V \u00b7 ' + Math.round(bat.temp / 10) + ' \u00b0C';
 }
-var dac = { on: '', pin: '' };
+var dac = { on: '' };
 function loadDac() {
   var r = run('dac', 'status').split(/\s+/);
-  dac.on = r[0]; dac.pin = r[1];
+  dac.on = r[0];
 }
 var scr = { on: '', stopped: false };
 function loadScreen() {
@@ -347,7 +341,6 @@ function render() {
   el('hpval').textContent = t('hp_' + hp.mode);
   el('hplive').textContent = hp.stopped ? ' (' + t('wheel_stopped') + ')' : '';
   el('dacrow').querySelector('.sw').className = dac.on === '1' ? 'sw on' : dac.on === '0' ? 'sw' : 'sw na';
-  el('daclive').textContent = dac.pin === '1' ? ' (' + t('dac_on') + ')' : dac.pin === '0' ? ' (' + t('dac_off') + ')' : '';
   el('batval').textContent = batLabel();
   el('animval').textContent = animLabel();
   el('chgval').textContent = chgLabel(chg.limit);
