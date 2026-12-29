@@ -8,6 +8,7 @@ CONF=$DATA/dac.conf
 GPIO=${M308_GPIO:-/sys/devices/virtual/misc/mtgpio/pin}
 SND=${M308_SND:-/proc/asound/card0}
 DELAY=${M308_DELAY:-60}
+WL=${M308_WL:-/sys/power}
 
 load() {
     ON=$(cat "$CONF" 2>/dev/null)
@@ -28,11 +29,16 @@ off() {
 case "$1" in
     start) setsid sh "$0" boot </dev/null >/dev/null 2>&1 & ;;
     boot)
+        # sleep counts only the time the player is awake: without the wake lock the delay below stretched
+        # to most of an hour in real use, and the DAC drained all that time (seen 2026-12-29)
+        echo m308_dac > "$WL/wake_lock"
         n=0
         while [ "$(getprop sys.boot_completed)" != 1 ] && [ $n -lt 120 ]; do sleep 2; n=$((n+1)); done
         sleep $DELAY
         load
         if [ "$ON" = 1 ]; then off; fi
+        mkdir -p "$DATA" && echo "$(date '+%m-%d %H:%M:%S') after boot: fix=$ON pin=$(pin)" > "$DATA/dac.log"
+        echo m308_dac > "$WL/wake_unlock"
         ;;
     status)
         load
