@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## Unreleased
+- Music starts about half a second after play instead of about 4 s: the maker's audio library waited more than a second on each opening of a sound stream (patched at install time)
 - "Fix frozen screen": the redraw after screen on comes and ends sooner, so fewer taps made right after it are lost
 - "Fix idle drain" now also works after a pause: with the screen off and no sound for 8 s the headphone DAC is switched off, and on again at the next key press or screen on (with headphones left in, the stock firmware keeps it powered)
 

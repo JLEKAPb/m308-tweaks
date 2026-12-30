@@ -94,6 +94,9 @@ if [ $hi = 0 ]; then
 fi
 ui_print "- hi-res: $hi"
 
+# shorter wait before sound starts (the maker's audio library sleeps on every open)
+sh "$MODPATH/hal.sh" "$MODPATH"
+
 # the new module replaces the old separate ones
 for m in m308_keys m308_dark_theme m308_statusbar m308_dark_settings m308_dark_notif m308_hires m308_hires_audio; do
     if [ -d "$MODS/$m" ]; then
