@@ -2,19 +2,22 @@
 # dac.sh start | status | set 0|1
 # The stock firmware powers the headphone DAC (GPIO13) from the moment headphones are plugged in, and after a
 # boot, until they are unplugged. Idle, it costs about 45 mA while the player sleeps. The fix switches it off
-# when nothing plays and on again when something does: the firmware does not do that by itself, without the
-# pin there is no sound. On by default.
+# once the screen is off and nothing plays, and on again at the next key press or screen on: the firmware does
+# not do that by itself, without the pin there is no sound.
+# NEVER switch it on while a sound stream is open: the DAC then starts at full volume, painfully loud in the
+# headphones (seen 2026-12-30). It has to be powered before the player opens the stream. On by default.
 DATA=${M308_DATA:-/data/adb/m308_tweaks}
 CONF=$DATA/dac.conf
 PIDF=$DATA/dac.pid
 OFF=$DATA/dac.off        # exists while the pin is off because of us
+ACT=$DATA/dac.key        # a key was pressed
+BL=${M308_BL:-/sys/class/leds/lcd-backlight/brightness}
 GPIO=${M308_GPIO:-/sys/devices/virtual/misc/mtgpio/pin}
 SND=${M308_SND:-/proc/asound/card0}
 WL=${M308_WL:-/sys/power}
-H2W=${M308_H2W:-/sys/class/switch/h2w/state}
 DELAY=${M308_DELAY:-30}  # after boot
 TICK=${M308_TICK:-0.5}   # seconds between looks
-HOLD=${M308_HOLD:-10}    # looks without sound before the DAC is switched off
+HOLD=${M308_HOLD:-16}    # looks with the screen off and no sound before the DAC is switched off
 
 load() {
     ON=$(cat "$CONF" 2>/dev/null)
@@ -34,35 +37,61 @@ playing() {
     done
     return 1
 }
-# The wake lock is held exactly while the DAC is on: sleep does not count time in suspend, so without it the
-# player would fall asleep before the DAC is switched off and drain all night.
-lock() { [ "$locked" = 1 ] || { echo m308_dac > "$WL/wake_lock"; locked=1; }; }
-unlock() { [ "$locked" = 0 ] || { echo m308_dac > "$WL/wake_unlock"; locked=0; }; }
+# an unreadable backlight counts as on: the DAC then just stays powered
+screen() { b=; read -r b 2>/dev/null < "$BL"; [ "$b" != 0 ]; }
+# The wake lock is held while the DAC is on: sleep does not count time in suspend, so without it the player
+# would fall asleep before the DAC is switched off and drain all night.
+lock() { echo m308_dac > "$WL/wake_lock"; }
+unlock() { echo m308_dac > "$WL/wake_unlock" 2>/dev/null; }
+# the only place that switches the DAC back on: never over an open stream
+on() {
+    [ -f "$OFF" ] || return 0
+    playing && return 1
+    lock
+    setpin 1
+    rm -f "$OFF"
+}
+
+# With the screen off a key (play on the player or the headphones) comes before the sound: power the DAC on
+# it. getevent waits for one event and exits, so nothing sits in a buffer.
+keys() {
+    while :; do
+        if screen; then sleep 1; continue; fi
+        getevent -q -c 1 >/dev/null 2>&1 || { sleep 1; continue; }
+        : > "$ACT"
+        on
+    done
+}
 
 watch() {
-    locked=
     lock
-    rm -f "$OFF"
+    rm -f "$ACT"
     n=0
     while [ "$(getprop sys.boot_completed)" != 1 ] && [ $n -lt 120 ]; do sleep 2; n=$((n+1)); done
     sleep $DELAY
+    keys &
     idle=0
     while :; do
+        [ -f "$ACT" ] && { rm -f "$ACT"; idle=0; }
         if playing; then
             idle=0
-            if [ -f "$OFF" ]; then setpin 1; rm -f "$OFF"; fi
+        elif screen || [ -f "$ACT" ]; then
+            idle=0
+            on
+        fi
+        if [ "$(pin)" = 1 ]; then
             lock
-        elif [ "$(pin)" = 1 ]; then
-            lock
-            idle=$((idle+1))
-            if [ $idle -ge $HOLD ]; then
-                setpin 0
-                # a pin that cannot be switched off must not keep the player awake for good
-                [ "$(pin)" = 1 ] && { unlock; exit 1; }
-                : > "$OFF"
-                echo "$(date '+%m-%d %H:%M:%S') off" > "$DATA/dac.log"
-                idle=0
-                unlock
+            if ! playing && ! screen; then
+                idle=$((idle+1))
+                if [ $idle -ge $HOLD ]; then
+                    setpin 0
+                    # a pin that cannot be switched off must not keep the player awake for good
+                    [ "$(pin)" = 1 ] && { unlock; exit 1; }
+                    : > "$OFF"
+                    echo "$(date '+%m-%d %H:%M:%S') off" > "$DATA/dac.log"
+                    idle=0
+                    unlock
+                fi
             fi
         else
             idle=0
@@ -91,7 +120,7 @@ start() {
 }
 
 case "$1" in
-    start) start $DELAY ;;
+    start) rm -f "$OFF"; start $DELAY ;;   # after a boot the pin is on again
     watch) watch ;;
     status)
         load
@@ -104,8 +133,8 @@ case "$1" in
         else
             stop
             # back to stock at once: with headphones in, the DAC has to be on or there is no sound
-            if [ -f "$OFF" ] && [ "$(cat "$H2W" 2>/dev/null)" != 0 ]; then setpin 1; fi
-            rm -f "$OFF"
+            # (not over an open stream: then it stays off until the headphones are plugged in again)
+            on
         fi
         echo ok ;;
 esac
