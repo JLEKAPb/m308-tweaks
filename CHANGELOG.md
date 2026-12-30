@@ -2,6 +2,9 @@
 
 Module and app versions move together. Dates are 2026.
 
+## Unreleased
+- "Fix idle drain" now also works after a pause: the headphone DAC is switched off 5 s after the sound stops and on again when it starts (with headphones left in, the stock firmware keeps it powered). Switching the fix off applies at once
+
 ## 0.5 (December)
 - Tweaks app: shorter rows without descriptions for the drain and screen fixes and the CPU profiles; the modem switch is now called "Fix modem drain" (it turns the cellular modem off, Wi-Fi and Bluetooth stay)
 - Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones
