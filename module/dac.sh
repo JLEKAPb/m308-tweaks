@@ -37,6 +37,8 @@ playing() {
     done
     return 1
 }
+# timeline in logcat (tag m308dac): which event came and what the DAC did, to tell why a press was slow or lost
+note() { log -t m308dac "$1" 2>/dev/null || :; }
 # an unreadable backlight counts as on: the DAC then just stays powered
 screen() { b=; read -r b 2>/dev/null < "$BL"; [ "$b" != 0 ]; }
 # The wake lock is held while the DAC is on: sleep does not count time in suspend, so without it the player
@@ -50,6 +52,7 @@ on() {
     lock
     setpin 1
     rm -f "$OFF"
+    note on
 }
 
 # With the screen off a key (play on the player or the headphones) comes before the sound: power the DAC on
@@ -57,9 +60,11 @@ on() {
 keys() {
     while :; do
         if screen; then sleep 1; continue; fi
-        getevent -q -c 1 >/dev/null 2>&1 || { sleep 1; continue; }
+        ev=$(getevent -q -c 1 2>/dev/null) || { sleep 1; continue; }
         : > "$ACT"
         on
+        r=$?      # 1: a stream was already open, the DAC stays off
+        note "event $ev on=$r pin=$(pin)"
     done
 }
 
@@ -91,6 +96,7 @@ watch() {
                     echo "$(date '+%m-%d %H:%M:%S') off" > "$DATA/dac.log"
                     idle=0
                     unlock
+                    note off
                 fi
             fi
         else

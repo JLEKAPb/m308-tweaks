@@ -33,9 +33,10 @@ start() {
 }
 
 nudge() {
-    sleep ${M308_SCREEN_DELAY:-1}   # the panel needs about half a second to come on
+    # as early and short as possible: a tap on the screen during the redraw is lost
+    sleep ${M308_SCREEN_DELAY:-0.6}   # the panel needs about half a second to come on
     wm overscan 0,0,0,1
-    sleep ${M308_SCREEN_DELAY:-1}
+    sleep ${M308_SCREEN_DELAY:-0.2}
     wm overscan reset
 }
 
