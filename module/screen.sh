@@ -1,8 +1,10 @@
 #!/system/bin/sh
 # screen.sh start | status | set 0|1
 # Fix for a frozen picture after the screen is turned on: apps get the touches but draw nothing until you go Home.
-# Changing the overscan by one pixel and back makes every window check the display again (seen to unfreeze it
-# on the player, 2026-12-26). The watcher blocks in logcat until the screen is turned on. On by default.
+# Changing the overscan by one pixel and back makes every window check the display again (0,0,0,1 was seen to
+# unfreeze it on the player, 2026-12-26). The pixel goes past the right edge (0,0,-1,0): nothing is seen, while
+# 0,0,0,1 showed a white line. The watcher blocks in logcat until the screen is turned on. On by default.
+
 DATA=${M308_DATA:-/data/adb/m308_tweaks}
 CONF=$DATA/screen.conf
 PIDF=$DATA/screen.pid
@@ -35,7 +37,7 @@ start() {
 nudge() {
     # as early and short as possible: a tap on the screen during the redraw is lost
     sleep ${M308_SCREEN_DELAY:-0.6}   # the panel needs about half a second to come on
-    wm overscan 0,0,0,1
+    wm overscan 0,0,-1,0
     sleep ${M308_SCREEN_DELAY:-0.2}
     wm overscan reset
 }
