@@ -259,8 +259,38 @@ var setup = { state: 'ok', msg: '', log: '' };
 function el(id) { return document.getElementById(id); }
 function each(q, f) { Array.prototype.forEach.call(document.querySelectorAll(q), f); }
 function t(k) { return TEXT[lang][k]; }
+// Every root call costs a new su, so the start asks for all states in one call, run side by side on the
+// player; each answer is then used once by the usual run() or sh().
+var MOD = '/data/adb/modules/m308_tweaks/', pre = {};
+var ANIM_CMD = 'settings get global window_animation_scale';
+var MOD_CMD = 'if [ -d /data/adb/modules_update/m308_tweaks ]; then echo pending; elif [ -f /data/adb/modules/m308_tweaks/module.prop ]; then sed -n s/^version=//p /data/adb/modules/m308_tweaks/module.prop; else echo none; fi';
+var START = ['tweaks lang', 'tweaks status', 'modem status', 'charge status', 'keys status', 'volume status', 'headphones status',
+  'battery info', 'services status', 'services status google', 'screen status', 'dac status', 'power status'];
+function preload() {
+  pre = {};
+  if (typeof ksu === 'undefined') return;
+  var cmd = 'st() { k=$1; shift; echo "@$k=$("$@" 2>/dev/null | tail -n 1)"; }\n' +
+    "st mod sh -c '" + MOD_CMD + "' &\n" +
+    "st anim " + ANIM_CMD + " &\n" +
+    START.map(function (c) {
+      var i = c.indexOf(' ');
+      return "st '" + c + "' sh " + MOD + c.slice(0, i) + '.sh ' + c.slice(i + 1) + ' &';
+    }).join('\n') + '\nwait';
+  String(ksu.exec(cmd)).split('\n').forEach(function (l) {
+    var m = /^@([^=]+)=(.*)$/.exec(l);
+    if (m) pre[m[1]] = m[2].trim();
+  });
+}
+function take(key) {
+  if (!pre.hasOwnProperty(key)) return null;
+  var v = pre[key];
+  delete pre[key];
+  return v;
+}
 function run(script, args) {
   if (typeof ksu === 'undefined') return '';
+  var p = take(script + ' ' + args);
+  if (p !== null) return p;
   var o = String(ksu.exec('sh /data/adb/modules/m308_tweaks/' + script + '.sh ' + args)).trim();
   return o.split('\n').pop().trim();
 }
@@ -307,7 +337,8 @@ function loadServices() { svc = run('services', 'status'); ggl = run('services',
 function chgLabel(v) { return v === 'off' ? t('chgoff') : v + '%'; }
 function animLabel() { return ANIM_KEY[anim] ? t(ANIM_KEY[anim]) : anim + '\u00d7'; }
 function loadAnim() {
-  var v = sh('settings get global window_animation_scale');
+  var v = take('anim');
+  if (v === null) v = sh(ANIM_CMD);
   anim = (v === '' || v === 'null') ? '1' : String(Number(v));
   if (anim === 'NaN') anim = '1';
 }
@@ -420,7 +451,7 @@ function savePower(mode) {
   render();
 }
 function showAll() {
-  each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
+  showPages();
   stopHold();
   loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadVolume(); loadHeadphones(); loadBattery(); loadServices(); loadScreen(); loadDac();
   pow.applied = false; loadPower();
@@ -609,13 +640,24 @@ each('.reboot-btn', function (btn) {
 });
 function modState() {
   if (typeof ksu === 'undefined') return 'ok';
-  var o = String(ksu.exec('if [ -d /data/adb/modules_update/m308_tweaks ]; then echo pending; elif [ -f /data/adb/modules/m308_tweaks/module.prop ]; then sed -n s/^version=//p /data/adb/modules/m308_tweaks/module.prop; else echo none; fi')).trim().split('\n').pop().trim();
+  var o = take('mod');
+  if (o === null) o = String(ksu.exec(MOD_CMD)).trim().split('\n').pop().trim();
   if (o === '') return 'noroot';
   if (o === 'pending' || o === 'none') return o;
   return o === APP_MOD ? 'ok' : 'old';
 }
+function showPages() {
+  each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
+}
 function startup() {
   try { lang = localStorage.getItem('lang') === 'ru' ? 'ru' : 'en'; } catch (e) {}
+  // draw the rows first and ask the player after: the root call blocks the page
+  showPages();
+  render();
+  setTimeout(load, 60);
+}
+function load() {
+  preload();
   setup.state = modState();
   setup.msg = '';
   if (setup.state === 'ok') {
@@ -627,7 +669,7 @@ function startup() {
   }
 }
 el('inst').onclick = function () {
-  if (setup.state === 'noroot') { startup(); return; }
+  if (setup.state === 'noroot') { load(); return; }
   setup.msg = 'su_busy'; setup.log = ''; render();
   setTimeout(function () {
     var apk = typeof ksu.apk === 'function' ? String(ksu.apk()) : '';

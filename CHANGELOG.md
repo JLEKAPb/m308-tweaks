@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.5 (December)
+- Tweaks app opens faster: the rows are drawn at once and their states are read with one root call instead of 15
 - Tweaks app: shorter rows without descriptions for the drain and screen fixes and the CPU profiles; the modem switch is now called "Fix modem drain" (it turns the cellular modem off, Wi-Fi and Bluetooth stay)
 - Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones. It also works after a pause: with the screen off and no sound for 8 s the DAC is switched off, and on again at the next key press or screen on
 - System: "Disable Google services": a separate switch for Google Play, Play services and the Google framework
