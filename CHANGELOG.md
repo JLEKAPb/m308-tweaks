@@ -10,7 +10,7 @@ Module and app versions move together. Dates are 2026.
 - Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones. It also works after a pause: with the screen off and no sound for 8 s the DAC is switched off, and on again at the next key press or screen on. The same switch turns the cellular modem off (Wi-Fi and Bluetooth stay); the widget's third button is now this switch ("Drain fix")
 - System: "Disable Google services": a separate switch for Google Play, Play services and the Google framework
 - "Disable Unnecessary Services" also disables 12 more stock apps (Google backup, sync and setup extras, HTML viewer, live wallpapers), 43 in all; Google Play stays. If the switch was on, turn it on again
-- System: "Fix frozen screen" (on by default): the picture no longer stays frozen after the screen is turned on; the redraw is short and barely seen, so a tap right after screen on is rarely lost
+- System: "Fix frozen screen" (on by default): the picture no longer stays frozen after the screen is turned on; the redraw is short, so a tap right after screen on is rarely lost, and it also runs when the screen is turned off and on quickly
 - Music starts about half a second after play instead of about 4 s: the maker's audio library waited more than a second on each opening of a sound stream (patched at install time)
 
 ## 0.4 (December)

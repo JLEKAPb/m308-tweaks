@@ -1,10 +1,9 @@
 #!/system/bin/sh
 # screen.sh start | status | set 0|1
 # Fix for a frozen picture after the screen is turned on: apps get the touches but draw nothing until you go Home.
-# Changing the overscan by one pixel and back makes every window check the display again (0,0,0,1 was seen to
-# unfreeze it on the player, 2026-12-26, but showed a white line). The pixel goes past the bottom edge (0,0,0,-1):
-# barely seen. Past the right edge (0,0,-1,0) is not seen at all but did not redraw the screen. The watcher blocks
-# in logcat until the screen is turned on. On by default.
+# Changing the overscan by one pixel and back makes every window check the display again. Only 0,0,0,1 unfreezes
+# it (on the player, 2026-12-26 and 12-31): it shows a white line for a moment, but 0,0,0,-1 and 0,0,-1,0 do not
+# unfreeze. The watcher blocks in logcat until the screen is turned on. On by default.
 
 DATA=${M308_DATA:-/data/adb/m308_tweaks}
 CONF=$DATA/screen.conf
@@ -38,25 +37,30 @@ start() {
 nudge() {
     # as early and short as possible: a tap on the screen during the redraw is lost
     sleep ${M308_SCREEN_DELAY:-0.6}   # the panel needs about half a second to come on
-    wm overscan 0,0,0,-1
+    wm overscan 0,0,0,1
     sleep ${M308_SCREEN_DELAY:-0.2}
     wm overscan reset
 }
 
 watch() {
     wm overscan reset               # in case the last run was stopped between the two steps: the value is saved
-    last=0
     while :; do
         logcat -b events -v brief -T 1 -s screen_toggled:I power_screen_state:I 2>/dev/null |
-        while read -r line; do
-            # "screen on" of either tag; both come for one wake, one nudge is enough
-            case "$line" in *screen_toggled*": 1"|*power_screen_state*"[1,"*) ;; *) continue ;; esac
-            now=$(date +%s)
-            [ $((now - last)) -ge 4 ] || continue
-            nudge
-            last=$(date +%s)
-            echo "$(date '+%m-%d %H:%M:%S') redrawn" > "$DATA/screen.log"
-        done
+        {
+            armed=1
+            while read -r line; do
+                # both tags come for one wake, one redraw is enough; "off" arms the next one, however soon it is
+                # (a time limit here missed a wake 2 s after the last redraw, and the picture stayed frozen)
+                case "$line" in
+                    *screen_toggled*": 0"|*power_screen_state*"[0,"*) armed=1; continue ;;
+                    *screen_toggled*": 1"|*power_screen_state*"[1,"*) [ $armed = 1 ] || continue ;;
+                    *) continue ;;
+                esac
+                nudge
+                armed=0
+                echo "$(date '+%m-%d %H:%M:%S') redrawn" > "$DATA/screen.log"
+            done
+        }
         sleep 5
     done
 }
