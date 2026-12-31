@@ -63,6 +63,9 @@ play; dac set 0 >/dev/null
 stop_sound; dac set 1 >/dev/null; await 0 || true; echo 120 > "$T/bl"; await 1 || true; echo 0 > "$T/bl"; await 0 || true
 dac set 0 >/dev/null
 [ "$(level)" = 1 ] && pass "fix off, silent: stock state back" || fail "set 0"
+[ "$(cat "$T/data/modem.conf")" = on ] && pass "fix off: modem back on" || fail "modem with set 0"
+dac set 1 >/dev/null; [ "$(cat "$T/data/modem.conf")" = off ] && pass "fix on: modem off" || fail "modem with set 1"
+dac set 0 >/dev/null
 echo 0 > "$T/bl"; stays 1 && pass "watcher gone" || fail "still watching"
 [ ! -f "$T/loud" ] && pass "never switched on over an open stream" || fail "switched on over a stream"
 

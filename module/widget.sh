@@ -11,7 +11,8 @@ anim() {
     case "$a" in 0|0.0) echo 0 ;; 0.5) echo 0.5 ;; *) echo 1 ;; esac
 }
 charge() { c=$(sh "$DIR/charge.sh" status); echo "${c%% *}"; }
-modem() { sh "$DIR/modem.sh" status; }
+# the third cell (id "modem" in the app) is "Fix idle drain", which includes the modem
+drain() { c=$(sh "$DIR/dac.sh" status); echo "${c%% *}"; }
 cpu() { c=$(sh "$DIR/power.sh" status); echo "${c%% *}"; }
 
 toggle() {
@@ -31,7 +32,7 @@ toggle() {
                 sh "$DIR/charge.sh" set off
             fi ;;
         modem)
-            if [ "$(modem)" = on ]; then sh "$DIR/modem.sh" set off; else sh "$DIR/modem.sh" set on; fi ;;
+            if [ "$(drain)" = 1 ]; then sh "$DIR/dac.sh" set 0; else sh "$DIR/dac.sh" set 1; fi ;;
         cpu)
             case "$(cpu)" in battery) v=default ;; default) v=performance ;; *) v=battery ;; esac
             sh "$DIR/power.sh" set "$v" ;;
@@ -55,9 +56,9 @@ shape() {
 status() {
     case "$(anim)" in 0) a=Fastest:1 ;; 0.5) a=0.5x:1 ;; *) a=1x:0 ;; esac
     c=$(charge); if [ "$c" = off ]; then c=Off:0; else c="$c%:1"; fi
-    if [ "$(modem)" = on ]; then m=On:1; else m=Off:0; fi
+    if [ "$(drain)" = 1 ]; then m=On:1; else m=Off:0; fi
     case "$(cpu)" in battery) p=Battery:1 ;; performance) p=Max:1 ;; *) p=Default:0 ;; esac
-    echo "Animation:$a;Charge:$c;Modem:$m;CPU:$p;$(shape)"
+    echo "Animation:$a;Charge:$c;Drain fix:$m;CPU:$p;$(shape)"
 }
 
 case "$1" in

@@ -131,11 +131,6 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
     </div>
   </div>
   <div class="hint" id="powmsg" style="display:none"></div>
-
-  <h2 data-t="modem"></h2>
-  <div class="card">
-    <div class="row" data-g="modem"><div data-t="modem_desc"></div><div class="sw na"></div></div>
-  </div>
 </div>
 
 <div class="page" id="tail">
@@ -164,7 +159,6 @@ var TEXT = { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark 
     chg_held: 'Charging is paused now.', chg_stopped: 'Limit service is not running.',
     anim: 'Animations', animspeed: 'Animation speed', an1: 'Default', an05: 'Fast', an0: 'Fastest',
     pow_applied: 'Applied immediately and saved for boot.', pow_live: 'Current CPU: ',
-    modem: 'Modem', modem_desc: 'Fix modem drain',
     su_title: 'Setup', su_text: 'Root access is required: open Magisk, go to the Superuser tab, tap + and add Tweaks.',
     install: 'Install module', update: 'Update module', retry: 'Retry',
     su_none: 'Module is not installed.', su_old: 'Module version differs from the app.', su_noroot: 'No root access. Allow it in Magisk and retry.',
@@ -245,7 +239,7 @@ function t(k) { return TEXT[k]; }
 var MOD = '/data/adb/modules/m308_tweaks/', pre = {};
 var ANIM_CMD = 'settings get global window_animation_scale';
 var MOD_CMD = 'if [ -d /data/adb/modules_update/m308_tweaks ]; then echo pending; elif [ -f /data/adb/modules/m308_tweaks/module.prop ]; then sed -n s/^version=//p /data/adb/modules/m308_tweaks/module.prop; else echo none; fi';
-var START = ['tweaks status', 'modem status', 'charge status', 'keys status', 'volume status', 'headphones status',
+var START = ['tweaks status', 'charge status', 'keys status', 'volume status', 'headphones status',
   'battery info', 'services status', 'services status google', 'screen status', 'dac status', 'power status'];
 function preload() {
   pre = {};
@@ -403,7 +397,6 @@ function loadSystem() {
   if (!sys.hires) sysmsg = 'nostate';
   else if (sys.api !== '7' || sys.pending !== '0') { sys = {}; sysmsg = 'pending'; }
   else if (sysmsg === 'pending' || sysmsg === 'nostate') sysmsg = '';
-  loadModem();
 }
 function loadPower() {
   var r = run('power', 'status').split(/\s+/);
@@ -412,10 +405,6 @@ function loadPower() {
   pow.live = r[1];
   pow.freq = Number(r[2]) || 0;
   pow.err = false;
-}
-function loadModem() {
-  var r = run('modem', 'status').split(/\s+/);
-  sys.modem = r[0] === 'on' ? '0' : (r[0] === 'off' ? '1' : '');
 }
 function saveKeys(next) {
   if (run('keys', 'set ' + next.join(' ')) === 'ok') loadKeys(); else keymsg = 'failed';
@@ -451,15 +440,6 @@ each('[data-g]', function (row) {
 each('[data-m]', function (row) {
   row.querySelector('.radio').onclick = function () {
     savePower(row.getAttribute('data-m'));
-  };
-});
-each('[data-g="modem"]', function (row) {
-  row.querySelector('.sw').onclick = function () {
-    var v = sys.modem;
-    if (v !== '0' && v !== '1') return;
-    var ok = run('modem', 'set ' + (v === '1' ? 'on' : 'off')) === 'ok';
-    sysmsg = ok ? '' : 'failed';
-    loadSystem(); render();
   };
 });
 each('[data-k]', function (row) {

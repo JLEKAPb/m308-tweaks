@@ -1,5 +1,6 @@
 #!/system/bin/sh
 # modem.sh start | status | set on|off
+# Part of the "Fix idle drain" switch (dac.sh): no switch of its own.
 # "off" = airplane mode for the cell radio only (Wi-Fi and Bluetooth stay on).
 
 DATA=${M308_DATA:-/data/adb/m308_tweaks}
@@ -37,8 +38,6 @@ apply() {
 
 case "$1" in
     start)
-        load
-        [ "$CUR" = "off" ] || exit 0
         setsid sh "$0" boot </dev/null >/dev/null 2>&1 &
         ;;
     boot)
@@ -46,7 +45,12 @@ case "$1" in
         while [ "$(getprop sys.boot_completed)" != 1 ] && [ $n -lt 120 ]; do sleep 2; n=$((n+1)); done
         sleep 10
         load
-        [ "$CUR" = "off" ] && apply off
+        # follow "Fix idle drain" (on unless set to 0); the modem is only touched back if it was off because of us
+        if [ "$(cat "$DATA/dac.conf" 2>/dev/null)" != 0 ]; then
+            mkdir -p "$DATA" && echo off > "$CONF" && apply off
+        elif [ "$CUR" = "off" ]; then
+            echo on > "$CONF" && apply on
+        fi
         ;;
     status)
         load

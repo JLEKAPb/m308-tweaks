@@ -6,6 +6,8 @@
 # not do that by itself, without the pin there is no sound.
 # NEVER switch it on while a sound stream is open: the DAC then starts at full volume, painfully loud in the
 # headphones (seen 2026-12-30). It has to be powered before the player opens the stream. On by default.
+# The same switch turns the cellular modem off (modem.sh): the player has no SIM and the modem only drains.
+case "$0" in */*) D=${0%/*} ;; *) D=. ;; esac
 DATA=${M308_DATA:-/data/adb/m308_tweaks}
 CONF=$DATA/dac.conf
 PIDF=$DATA/dac.pid
@@ -136,11 +138,13 @@ case "$1" in
         mkdir -p "$DATA" && echo "$2" > "$CONF" || { echo bad; exit 1; }
         if [ "$2" = 1 ]; then
             start 0
+            sh "$D/modem.sh" set off >/dev/null 2>&1
         else
             stop
             # back to stock at once: with headphones in, the DAC has to be on or there is no sound
             # (not over an open stream: then it stays off until the headphones are plugged in again)
             on
+            sh "$D/modem.sh" set on >/dev/null 2>&1
         fi
         echo ok ;;
 esac

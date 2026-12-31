@@ -5,8 +5,8 @@ Module and app versions move together. Dates are 2026.
 ## 0.5 (December)
 - Russian is removed: the app (no EN/RU switch) and the README are in English only
 - Tweaks app opens faster: the rows are drawn at once and their states are read with one root call instead of 15
-- Tweaks app: shorter rows without descriptions for the drain and screen fixes and the CPU profiles; the modem switch is now called "Fix modem drain" (it turns the cellular modem off, Wi-Fi and Bluetooth stay)
-- Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones. It also works after a pause: with the screen off and no sound for 8 s the DAC is switched off, and on again at the next key press or screen on
+- Tweaks app: shorter rows without descriptions for the drain and screen fixes and the CPU profiles; the modem switch is gone, its job is part of "Fix idle drain"
+- Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones. It also works after a pause: with the screen off and no sound for 8 s the DAC is switched off, and on again at the next key press or screen on. The same switch turns the cellular modem off (Wi-Fi and Bluetooth stay); the widget's third button is now this switch ("Drain fix")
 - System: "Disable Google services": a separate switch for Google Play, Play services and the Google framework
 - "Disable Unnecessary Services" also disables 12 more stock apps (Google backup, sync and setup extras, HTML viewer, live wallpapers), 43 in all; Google Play stays. If the switch was on, turn it on again
 - System: "Fix frozen screen" (on by default): the picture no longer stays frozen after the screen is turned on; the redraw is short, so a tap right after screen on is rarely lost
