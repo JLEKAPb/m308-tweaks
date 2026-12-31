@@ -17,10 +17,9 @@ h1 small{display:block;font-size:11px;font-weight:400;color:#888;letter-spacing:
 #size div{width:30px;text-align:center;padding:2px 0;border-radius:16px;font-size:17px;line-height:20px;color:#fff}
 #size div.off{color:#444}
 .hr{display:flex;align-items:center}
-#lang,#tabs{display:flex;background:#141414;border-radius:20px;padding:3px}
-#lang div{padding:4px 10px;border-radius:16px;font-size:12px;color:#888}
+#tabs{display:flex;background:#141414;border-radius:20px;padding:3px}
 #tabs div{flex:1;text-align:center;padding:8px 0;border-radius:18px;color:#888;font-weight:500}
-#lang div.on,#tabs div.on{background:#fff;color:#000}
+#tabs div.on{background:#fff;color:#000}
 h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:14px 6px 6px}
 .card{background:#111;border:1px solid #222;border-radius:14px;padding:0 14px}
 .row{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:8px 0}
@@ -61,7 +60,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 <body>
 <header>
   <h1>Tweaks<small>OilSky M308</small></h1>
-  <div class="hr"><div id="size"><div id="szm">−</div><div id="szp">+</div></div><div id="lang"><div data-l="en">EN</div><div data-l="ru">RU</div></div></div>
+  <div class="hr"><div id="size"><div id="szm">−</div><div id="szp">+</div></div></div>
 </header>
 
 <div class="page" id="system">
@@ -154,8 +153,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 
 <div id="shade"><div id="menu"></div></div>
 <script>
-var TEXT = {
-  en: { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
+var TEXT = { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
     failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', ggl_on: 'Disable Google services', ggl_desc: 'Google Play, Play services and Google framework. Apps that need them will not work', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', dacfix: 'Fix idle drain', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
@@ -171,76 +169,59 @@ var TEXT = {
     install: 'Install module', update: 'Update module', retry: 'Retry',
     su_none: 'Module is not installed.', su_old: 'Module version differs from the app.', su_noroot: 'No root access. Allow it in Magisk and retry.',
     su_denied: 'Root access was denied.', su_denied_steps: 'Open Magisk, go to the Superuser tab, tap + and add Tweaks. Then come back here and tap the button below.',
-    su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' },
-  ru: { system: 'Система', buttons: 'Кнопки', power: 'Питание', theme: 'Тёмная тема', theme_on: 'Включить тёмную тему', statusbar: 'Статус-бар', pending: 'Сначала перезагрузите, чтобы завершить обновление.',
-    sound: 'Звук',
-    failed: 'Не удалось сохранить', screen: 'Экран', scrfix: 'Исправить зависание экрана', services: 'Службы', svc_on: 'Отключить ненужные службы', svc_desc: 'Можно включить обратно', svc_list: 'Что отключается', ggl_on: 'Отключить сервисы Google', ggl_desc: 'Google Play, сервисы и фреймворк Google. Приложения, которым они нужны, перестанут работать', svc_busy: 'Выполняется, подождите несколько секунд…', keyreboot: 'Перезагрузите, чтобы применить', nostate: '', reboot: 'Удерживайте для применения', holding: 'Держите…',
-    hp: 'Подключение наушников', hp_none: 'Ничего', hp_open: 'Открыть Poweramp', hp_play: 'Открыть и играть', dacfix: 'Исправить разрядку в покое', batnow: 'Сейчас', lock: 'Блокировка в кармане', lock_desc: 'Экран выключен: кнопки и крутилка не работают', up: 'Кнопка «вверх»', down: 'Кнопка «вниз»', wheel: 'Скорость крутилки', vol_default: 'По умолчанию', vol_faster: 'Быстрее', vol_fastest: 'Очень быстро', wheel_stopped: 'Не работает',
-    a108: 'Следующий трек', a103: 'Предыдущий трек', a100: 'Пауза / играть', a116: 'Экран вкл/выкл', a0: 'Ничего',
-    cpupreset: 'Профиль мощности CPU',
-    p_bat: 'Максимум батареи', p_def: 'Дефолтное', p_perf: 'Максимум производительности', sbar: 'Статус-бар', ic_volume: 'Убрать значок громкости', ic_battery: 'Убрать значок батареи', ic_clock: 'Часы по центру',
-    batt: 'Батарея', chglimit: 'Лимит заряда', chgoff: 'Выкл',
-    chg_held: 'Сейчас зарядка на паузе.', chg_stopped: 'Служба лимита не запущена.',
-    anim: 'Анимации', animspeed: 'Скорость анимаций', an1: 'По умолчанию', an05: 'Быстро', an0: 'Очень быстро',
-    pow_applied: 'Применено сразу и сохранено после перезагрузки.', pow_live: 'Сейчас CPU: ',
-    modem: 'Модем', modem_desc: 'Исправить разрядку от модема',
-    su_title: 'Установка', su_text: 'Нужен root-доступ: откройте Magisk, перейдите на вкладку Superuser, нажмите + и добавьте Tweaks.',
-    install: 'Установить модуль', update: 'Обновить модуль', retry: 'Повторить',
-    su_none: 'Модуль не установлен.', su_old: 'Версия модуля отличается от приложения.', su_noroot: 'Нет root-доступа. Разрешите его в Magisk и повторите.',
-    su_denied: 'Нет доступа root.', su_denied_steps: 'Откройте Magisk, перейдите на вкладку Superuser, нажмите + и добавьте Tweaks. Затем вернитесь сюда и нажмите кнопку ниже.',
-    su_pending: 'Установлено. Перезагрузите, чтобы завершить.', su_busy: 'Установка…', su_fail: 'Не удалось установить. Подробности ниже.' }
-};
+    su_pending: 'Installed. Reboot to finish.', su_busy: 'Installing…', su_fail: 'Install failed. Details below.' };
 // the same packages as LIST in services.sh
+
 var SVC = [
-  ["com.android.backupconfirm", "Confirming adb backup", "Подтверждение adb backup"],
-  ["com.android.bluetoothmidiservice", "Bluetooth MIDI", "MIDI по Bluetooth"],
-  ["com.android.calllogbackup", "Call log backup", "Копия журнала звонков"],
-  ["com.android.certinstaller", "Installing certificates (some Wi-Fi needs it)", "Установка сертификатов (нужна некоторым Wi-Fi)"],
-  ["com.android.companiondevicemanager", "Pairing watches", "Привязка часов"],
-  ["com.android.emergency", "Emergency information", "Экстренная информация"],
-  ["com.android.htmlviewer", "Viewing HTML files", "Просмотр HTML-файлов"],
-  ["com.android.managedprovisioning", "Work profile setup", "Настройка рабочего профиля"],
+  ["com.android.backupconfirm", "Confirming adb backup"],
+  ["com.android.bluetoothmidiservice", "Bluetooth MIDI"],
+  ["com.android.calllogbackup", "Call log backup"],
+  ["com.android.certinstaller", "Installing certificates (some Wi-Fi needs it)"],
+  ["com.android.companiondevicemanager", "Pairing watches"],
+  ["com.android.emergency", "Emergency information"],
+  ["com.android.htmlviewer", "Viewing HTML files"],
+  ["com.android.managedprovisioning", "Work profile setup"],
   ["com.android.mms.service", "MMS", "MMS"],
-  ["com.android.protips", "Android tips widget", "Виджет подсказок Android"],
-  ["com.android.providers.calendar", "Calendar storage", "Хранилище календаря"],
-  ["com.android.providers.userdictionary", "Keyboard dictionary", "Словарь клавиатуры"],
-  ["com.android.se", "NFC secure element", "Защищённый модуль NFC"],
-  ["com.android.smspush", "SMS push messages", "SMS push-сообщения"],
-  ["com.android.statementservice", "Checking which app opens links", "Проверка, какое приложение открывает ссылки"],
+  ["com.android.protips", "Android tips widget"],
+  ["com.android.providers.calendar", "Calendar storage"],
+  ["com.android.providers.userdictionary", "Keyboard dictionary"],
+  ["com.android.se", "NFC secure element"],
+  ["com.android.smspush", "SMS push messages"],
+  ["com.android.statementservice", "Checking which app opens links"],
   ["com.android.vpndialogs", "VPN", "VPN"],
-  ["com.android.wallpaper.livepicker", "Live wallpapers", "Живые обои"],
-  ["com.android.wallpaperbackup", "Wallpaper backup", "Копия обоев"],
-  ["com.baidu.map.location", "Baidu location", "Геолокация Baidu"],
-  ["com.custom.bluetooth", "Maker’s Bluetooth extra", "Дополнение Bluetooth от производителя"],
-  ["com.example", "Factory auto dialer", "Заводской автодозвон"],
-  ["com.example.call", "Firmware update from SD card", "Обновление прошивки с SD-карты"],
-  ["com.google.android.apps.restore", "Google data restore", "Восстановление данных Google"],
-  ["com.google.android.backuptransport", "Google backup", "Резервное копирование Google"],
-  ["com.google.android.configupdater", "Google settings updates", "Обновление настроек Google"],
-  ["com.google.android.feedback", "Google feedback", "Отзывы Google"],
-  ["com.google.android.gmsintegration", "Maker’s Google add-on", "Дополнение Google от производителя"],
-  ["com.google.android.onetimeinitializer", "Google first start setup", "Настройка Google при первом запуске"],
-  ["com.google.android.partnersetup", "Google partner setup", "Партнёрская настройка Google"],
-  ["com.google.android.printservice.recommendation", "Print service suggestions", "Подбор служб печати"],
-  ["com.google.android.syncadapters.calendar", "Google Calendar sync", "Синхронизация календаря Google"],
-  ["com.google.android.syncadapters.contacts", "Google Contacts sync", "Синхронизация контактов Google"],
-  ["com.mediatek.atmwifimeta", "Factory Wi-Fi test", "Заводской тест Wi-Fi"],
-  ["com.mediatek.calendarimporter", "Calendar import", "Импорт календаря"],
-  ["com.mediatek.callrecorder", "Call recorder", "Запись звонков"],
-  ["com.mediatek.engineermode", "Engineer menu", "Инженерное меню"],
-  ["com.mediatek.lbs.em2.ui", "Location engineer menu", "Инженерное меню геолокации"],
-  ["com.mediatek.location.lppe.main", "Cellular location assistance", "Геолокация через сотовую сеть"],
-  ["com.mediatek.location.mtknlp", "Network location", "Местоположение по сети"],
-  ["com.mediatek.mms.appservice", "MediaTek MMS", "MMS от MediaTek"],
-  ["com.mediatek.nlpservice", "MediaTek network location", "Геолокация по сети MediaTek"],
-  ["com.mediatek.ygps", "GPS test", "Тест GPS"],
-  ["com.teksun.factorytest", "Factory test", "Заводской тест"]
+  ["com.android.wallpaper.livepicker", "Live wallpapers"],
+  ["com.android.wallpaperbackup", "Wallpaper backup"],
+  ["com.baidu.map.location", "Baidu location"],
+  ["com.custom.bluetooth", "Maker’s Bluetooth extra"],
+  ["com.example", "Factory auto dialer"],
+  ["com.example.call", "Firmware update from SD card"],
+  ["com.google.android.apps.restore", "Google data restore"],
+  ["com.google.android.backuptransport", "Google backup"],
+  ["com.google.android.configupdater", "Google settings updates"],
+  ["com.google.android.feedback", "Google feedback"],
+  ["com.google.android.gmsintegration", "Maker’s Google add-on"],
+  ["com.google.android.onetimeinitializer", "Google first start setup"],
+  ["com.google.android.partnersetup", "Google partner setup"],
+  ["com.google.android.printservice.recommendation", "Print service suggestions"],
+  ["com.google.android.syncadapters.calendar", "Google Calendar sync"],
+  ["com.google.android.syncadapters.contacts", "Google Contacts sync"],
+  ["com.mediatek.atmwifimeta", "Factory Wi-Fi test"],
+  ["com.mediatek.calendarimporter", "Calendar import"],
+  ["com.mediatek.callrecorder", "Call recorder"],
+  ["com.mediatek.engineermode", "Engineer menu"],
+  ["com.mediatek.lbs.em2.ui", "Location engineer menu"],
+  ["com.mediatek.location.lppe.main", "Cellular location assistance"],
+  ["com.mediatek.location.mtknlp", "Network location"],
+  ["com.mediatek.mms.appservice", "MediaTek MMS"],
+  ["com.mediatek.nlpservice", "MediaTek network location"],
+  ["com.mediatek.ygps", "GPS test"],
+  ["com.teksun.factorytest", "Factory test"]
 ];
 var svc = '', ggl = '';
 var ACTIONS = ['108', '103', '100', '116', '0'];
 var DEFAULT = ['108', '100'];
 var HOLD_MS = 900;
-var lang = 'en', keys = DEFAULT.slice(), keyPending = ['0', '0'], sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
+var keys = DEFAULT.slice(), keyPending = ['0', '0'], sys = {}, keymsg = '', sysmsg = '', holdTimer = null;
 var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
 var APP_MOD = '0.5';
 var chg = { limit: 'off', state: '' };
@@ -258,13 +239,13 @@ var setup = { state: 'ok', msg: '', log: '' };
 
 function el(id) { return document.getElementById(id); }
 function each(q, f) { Array.prototype.forEach.call(document.querySelectorAll(q), f); }
-function t(k) { return TEXT[lang][k]; }
+function t(k) { return TEXT[k]; }
 // Every root call costs a new su, so the start asks for all states in one call, run side by side on the
 // player; each answer is then used once by the usual run() or sh().
 var MOD = '/data/adb/modules/m308_tweaks/', pre = {};
 var ANIM_CMD = 'settings get global window_animation_scale';
 var MOD_CMD = 'if [ -d /data/adb/modules_update/m308_tweaks ]; then echo pending; elif [ -f /data/adb/modules/m308_tweaks/module.prop ]; then sed -n s/^version=//p /data/adb/modules/m308_tweaks/module.prop; else echo none; fi';
-var START = ['tweaks lang', 'tweaks status', 'modem status', 'charge status', 'keys status', 'volume status', 'headphones status',
+var START = ['tweaks status', 'modem status', 'charge status', 'keys status', 'volume status', 'headphones status',
   'battery info', 'services status', 'services status google', 'screen status', 'dac status', 'power status'];
 function preload() {
   pre = {};
@@ -346,7 +327,6 @@ function label(i, v) { return t('a' + v); }
 
 function render() {
   each('[data-t]', function (n) { n.textContent = t(n.getAttribute('data-t')); });
-  each('#lang div', function (n) { n.className = n.getAttribute('data-l') === lang ? 'on' : ''; });
   each('[data-k]', function (row) {
     var i = Number(row.getAttribute('data-k'));
     row.querySelector('.val').textContent = label(i, keys[i]);
@@ -459,14 +439,6 @@ function showAll() {
   window.scrollTo(0, 0);
 }
 
-each('#lang div', function (n) {
-  n.onclick = function () {
-    lang = n.getAttribute('data-l');
-    try { localStorage.setItem('lang', lang); } catch (e) {}
-    if (setup.state === 'ok') run('tweaks', 'lang ' + lang);
-    render();
-  };
-});
 each('[data-g]', function (row) {
   row.querySelector('.sw').onclick = function () {
     var g = row.getAttribute('data-g'), v = sys[g];
@@ -614,7 +586,7 @@ el('svclist').onclick = function () {
   SVC.forEach(function (s) {
     var o = document.createElement('div'), p = document.createElement('div');
     o.className = 'opt';
-    o.textContent = s[lang === 'ru' ? 2 : 1];
+    o.textContent = s[1];
     p.className = 'sub';
     p.textContent = s[0];
     o.appendChild(p);
@@ -650,7 +622,6 @@ function showPages() {
   each('.page', function (p) { p.className = p.id === 'setup' ? 'page' : 'page on'; });
 }
 function startup() {
-  try { lang = localStorage.getItem('lang') === 'ru' ? 'ru' : 'en'; } catch (e) {}
   // draw the rows first and ask the player after: the root call blocks the page
   showPages();
   render();
@@ -661,7 +632,6 @@ function load() {
   setup.state = modState();
   setup.msg = '';
   if (setup.state === 'ok') {
-    if (typeof ksu !== 'undefined') lang = run('tweaks', 'lang') === 'ru' ? 'ru' : 'en';
     showAll();
   } else {
     each('.page', function (p) { p.className = p.id === 'setup' ? 'page on' : 'page'; });

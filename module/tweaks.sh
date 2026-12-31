@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# tweaks.sh status | set bat|aud|clk|theme|volume|shade|settings|hires 0|1 | build BITS | lang [en|ru] | reboot
+# tweaks.sh status | set bat|aud|clk|theme|volume|shade|settings|hires 0|1 | build BITS | reboot
 case "$0" in */*) d=${0%/*} ;; *) d=. ;; esac
 DIR=$(cd "$d" && pwd) || exit 1
 UI=system/priv-app/MtkSystemUI/MtkSystemUI.apk
@@ -80,11 +80,5 @@ case "$1" in
         case "$2" in [01][01][01][01][01]) build "$2" || exit 1 ;; *) exit 1 ;; esac ;;
     launcher)
         case "$2" in 0|1) launcher "$2" || exit 1 ;; *) exit 1 ;; esac ;;
-    lang)
-        data=${M308_DATA:-/data/adb/m308_tweaks}
-        case "$2" in
-            en|ru) mkdir -p "$data" && echo "$2" > "$data/lang" ;;
-            *) cat "$data/lang" 2>/dev/null || echo en ;;
-        esac ;;
     reboot) svc power reboot ;;
 esac

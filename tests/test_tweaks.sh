@@ -206,23 +206,6 @@ else
     fail "Build with bits (got: $result)"
 fi
 
-# Test 14: Lang command
-echo "--- Test: Lang command ---"
-# Lang writes to $M308_DATA/lang (which is TEST_DIR/lang)
-result=$(run_tweaks lang ru)
-if [ -f "$TEST_DIR/lang" ] && [ "$(cat "$TEST_DIR/lang")" = "ru" ]; then
-    pass "Lang ru sets correctly"
-else
-    fail "Lang ru (got: $(cat "$TEST_DIR/lang" 2>/dev/null || echo missing))"
-fi
-
-result=$(run_tweaks lang en)
-if [ -f "$TEST_DIR/lang" ] && [ "$(cat "$TEST_DIR/lang")" = "en" ]; then
-    pass "Lang en sets correctly"
-else
-    fail "Lang en (got: $(cat "$TEST_DIR/lang" 2>/dev/null || echo missing))"
-fi
-
 # Cleanup
 rm -rf "$TEST_DIR"
 
