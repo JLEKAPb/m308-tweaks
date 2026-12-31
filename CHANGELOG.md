@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.5 (December)
+- Fix for a stock bug: no sound although the track plays, until the volume knob is turned (after headphones are replugged); the volume is now written again at once
 - Russian is removed: the app (no EN/RU switch) and the README are in English only
 - Tweaks app opens faster: the rows are drawn at once and their states are read with one root call instead of 15
 - Tweaks app: shorter rows without descriptions for the drain and screen fixes and the CPU profiles; the modem switch is gone, its job is part of "Fix idle drain"

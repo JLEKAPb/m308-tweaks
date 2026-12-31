@@ -9,3 +9,4 @@ sh "$D/volume.sh" start
 sh "$D/headphones.sh" start
 sh "$D/screen.sh" start
 sh "$D/dac.sh" start
+sh "$D/mute.sh" start
