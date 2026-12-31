@@ -33,7 +33,7 @@ calls() { cat "$T/calls" 2>/dev/null | tr '\n' ';'; }
 check "on by default, not started yet" "$(scr status)" "1 stopped"
 scr start; sleep 1
 check "running" "$(scr status)" "1 ok"
-check "one redraw per wake, also a quick second one" "$(calls)" "overscan reset;overscan 0,0,0,1;overscan reset;overscan 0,0,0,1;overscan reset;"
+check "one redraw per wake, also a quick second one" "$(calls)" "overscan reset;overscan 0,1,0,0;overscan reset;overscan 0,1,0,0;overscan reset;"
 pid=$(cat "$T/data/screen.pid")
 check "switch off" "$(scr set 0)" "ok"
 sleep 0.5
