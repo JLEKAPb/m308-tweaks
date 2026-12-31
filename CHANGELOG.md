@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.5 (December)
+- Hi-Res output: only 16, 24 and 32 bit and the sample rates of the headphone output (44.1 to 192 kHz) are offered; Float, 8.24 bit and 32, 64 and 128 kHz are removed
 - Fix for a stock bug: no sound although the track plays, until the volume knob is turned (after headphones are replugged); the volume is now written again at once
 - Russian is removed: the app (no EN/RU switch) and the README are in English only
 - Tweaks app opens faster: the rows are drawn at once and their states are read with one root call instead of 15
