@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.5 (December)
+- Tweaks app: the last states are shown at once on start and then updated
 - Tweaks app: switches move at once; a change that could not be saved returns back and "Could not save" is shown; states are read again on return to the app; the battery is polled only while its row is on the screen
 - Hi-Res output: only 16, 24 and 32 bit and the sample rates of the headphone output (44.1 to 192 kHz) are offered; Float, 8.24 bit and 32, 64 and 128 kHz are removed
 - Fix for a stock bug: no sound although the track plays, until the volume knob is turned (after headphones are replugged); the volume is now written again at once

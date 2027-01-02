@@ -243,6 +243,27 @@ var ANIM_CMD = 'settings get global window_animation_scale';
 var MOD_CMD = 'if [ -d /data/adb/modules_update/m308_tweaks ]; then echo pending; elif [ -f /data/adb/modules/m308_tweaks/module.prop ]; then sed -n s/^version=//p /data/adb/modules/m308_tweaks/module.prop; else echo none; fi';
 var START = ['tweaks status', 'charge status', 'keys status', 'volume status', 'headphones status',
   'battery info', 'services status', 'services status google', 'screen status', 'dac status', 'power status'];
+// The last answers are kept in the app: the next start shows them at once, while the player is still
+// being asked. The battery is left out, old numbers would look like current ones.
+var seen = {};
+function remember(key, v) {
+  if (v === '' || key === 'battery info') return;
+  seen[key] = v;
+  try { localStorage.setItem('state', JSON.stringify(seen)); } catch (e) {}
+}
+function showLast() {
+  var last = null;
+  try { last = JSON.parse(localStorage.getItem('state')); } catch (e) {}
+  if (typeof ksu === 'undefined' || !last) return;
+  // a missing answer would be asked from the player right here, so all or nothing
+  var all = START.concat('anim').every(function (k) { return k === 'battery info' || typeof last[k] === 'string'; });
+  if (!all) return;
+  seen = last;
+  Object.keys(last).forEach(function (k) { pre[k] = last[k]; });
+  pre['battery info'] = '';
+  loadAll();
+  pre = {};
+}
 function preload() {
   pre = {};
   if (typeof ksu === 'undefined') return;
@@ -257,6 +278,7 @@ function preload() {
     var m = /^@([^=]+)=(.*)$/.exec(l);
     if (m) pre[m[1]] = m[2].trim();
   });
+  Object.keys(pre).forEach(function (k) { if (k !== 'mod') remember(k, pre[k]); });
 }
 function take(key) {
   if (!pre.hasOwnProperty(key)) return null;
@@ -269,7 +291,9 @@ function run(script, args) {
   var p = take(script + ' ' + args);
   if (p !== null) return p;
   var o = String(ksu.exec('sh /data/adb/modules/m308_tweaks/' + script + '.sh ' + args)).trim();
-  return o.split('\n').pop().trim();
+  o = o.split('\n').pop().trim();
+  if (START.indexOf(script + ' ' + args) >= 0) remember(script + ' ' + args, o);
+  return o;
 }
 function sh(cmd) {
   if (typeof ksu === 'undefined') return '';
@@ -315,7 +339,7 @@ function chgLabel(v) { return v === 'off' ? t('chgoff') : v + '%'; }
 function animLabel() { return ANIM_KEY[anim] ? t(ANIM_KEY[anim]) : anim + '\u00d7'; }
 function loadAnim() {
   var v = take('anim');
-  if (v === null) v = sh(ANIM_CMD);
+  if (v === null) { v = sh(ANIM_CMD); remember('anim', v); }
   anim = (v === '' || v === 'null') ? '1' : String(Number(v));
   if (anim === 'NaN') anim = '1';
 }
@@ -654,7 +678,9 @@ function showPages() {
 function startup() {
   // draw the rows first and ask the player after: the root call blocks the page
   showPages();
+  showLast();
   render();
+  lastLoad = Date.now();
   setTimeout(load, 60);
 }
 // the widget and the tile change the same settings: read them again on the way back to the app
