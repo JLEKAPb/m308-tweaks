@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.5 (December)
+- Launcher, with "Enable Dark Theme" on: the long-press menus of the home screen and of app icons are black, also over a light wallpaper
 - The home screen widget and the "CPU profile" quick settings tile are removed; charge limit offers Off, 70, 80 and 90 %; the Hi-Res switch is called "Hi-Res for Poweramp"; no description under "Disable Google services"
 - Tweaks app: the last states are shown at once on start and then updated
 - Tweaks app: switches move at once; a change that could not be saved returns back and "Could not save" is shown; states are read again on return to the app; the battery is polled only while its row is on the screen
