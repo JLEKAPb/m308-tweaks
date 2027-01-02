@@ -16,13 +16,12 @@ A settings app for the **Oilsky M308** Hi-Fi player (Android 9, MediaTek MT6750)
 | --- | --- |
 | **Dark theme** | One switch: dark Settings app, volume panel, quick settings and notifications |
 | **Status bar** | Hide the volume icon, hide the battery icon (the percentage stays), center the clock |
-| **Sound** | Hi-Res Output for AUX in Poweramp (32 bit, 192 kHz). When headphones are plugged in: nothing, open Poweramp, or open and play |
+| **Sound** | Hi-Res for Poweramp (32 bit, 192 kHz). When headphones are plugged in: nothing, open Poweramp, or open and play |
 | **Animations** | Default, Fast or Fastest (no animations) |
 | **Home screen** | In the launcher's Home settings: hide app names (Home screen and folders), icon size, grid size, hide the page indicator. Works with the dark theme on or off |
 | **Buttons** | Set the action of the hardware Up and Down buttons (next, previous, play / pause, screen on/off). Android handles them itself, and the module lets them wake the player, so they also work with the screen off (a press in a pocket wakes it too). "Volume Wheel Speed": one click of the wheel moves 1 (Default), 2 (Faster) or 4 (Fastest) of the 100 volume steps; this one applies at once. "Pocket lock": with the screen off the buttons and the wheel do nothing, Power works |
-| **Battery** | Current, voltage and temperature. Charge limit (Off, 60, 70, 80, 85 or 90 %): pauses charging at the chosen level and resumes 5 % below it. Resumes by itself if the cable is unplugged. MediaTek only |
+| **Battery** | Current, voltage and temperature. Charge limit (Off, 70, 80 or 90 %): pauses charging at the chosen level and resumes 5 % below it. Resumes by itself if the cable is unplugged. MediaTek only |
 | **CPU power profile** | Max battery (big cores off, little cores at the lowest frequency, also with the screen off), Default, Max performance. Applies instantly |
-| **Quick settings tile** | "CPU profile" tile that cycles the three CPU profiles with one tap |
 | **App** | English, interface size (+ / -), hold-to-apply button (reboots the device) |
 
 Dark theme, status bar and Hi-Res changes need a reboot. The CPU profile and the charge limit apply immediately.
@@ -43,13 +42,12 @@ Make a full partition backup before you install anything. Use at your own risk, 
 
 ## Charge limit
 
-A small background service (`charge.sh`) pauses charging when the battery reaches the chosen level by writing `0 1` to `/proc/mtk_battery_cmd/current_cmd`, and resumes it 5 % below the limit (`0 0`). If the cable is unplugged during the pause, charging is allowed again. It works only on MediaTek devices that have this file. The panel offers Off, 60, 70, 80, 85 and 90 %; the script itself accepts any value from 50 to 99.
+A small background service (`charge.sh`) pauses charging when the battery reaches the chosen level by writing `0 1` to `/proc/mtk_battery_cmd/current_cmd`, and resumes it 5 % below the limit (`0 0`). If the cable is unplugged during the pause, charging is allowed again. It works only on MediaTek devices that have this file. The panel offers Off, 70, 80 and 90 %; the script itself accepts any value from 50 to 99.
 
 ## How it works
 
 - **App**: an Android WebView shows a single HTML page (`webroot/index.html`). A tiny bridge exposes `ksu.exec(cmd)`, which runs `su -c cmd`. The app code is written in smali and built with apktool, no Android SDK needed.
 - **Module** (`module/`): Magisk module with shell scripts (`power.sh`, `charge.sh`, `keys.sh`, `tweaks.sh`). Status bar and dark theme changes are modified `SystemUI` and framework resources. The needed variants are stored in `chunks/` and assembled on install.
-- **Tile**: a `TileService` in the same app that calls `power.sh`.
 
 CPU profile details: the lowest frequency of this CPU is 156 MHz. Max battery sets the MediaTek PPM user limits (`userlimit_max_cpu_core`, `userlimit_max_cpu_freq`): the big cluster gets 0 cores and both clusters are capped at their lowest clock. These limits survive CPU hotplug, unlike plain `scaling_*` settings, which the system resets. With the screen off the PPM policy `LCM_OFF` raises the minimum to 598 MHz, so Max battery switches that policy off too. A small watcher in `power.sh` re-applies the profile every 15 s for the first 5 minutes and then every 2 minutes.
 

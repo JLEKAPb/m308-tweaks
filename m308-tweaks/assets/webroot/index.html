@@ -81,7 +81,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   </div>
   <h2 data-t="sound"></h2>
   <div class="card">
-    <div class="row" data-g="hires"><div>Hi-Res Output for AUX in Poweramp</div><div class="sw na"></div></div>
+    <div class="row" data-g="hires"><div>Hi-Res for Poweramp</div><div class="sw na"></div></div>
     <div class="row" id="hprow"><div><span data-t="hp"></span><span id="hplive" style="font-size:13px;color:#888"></span></div><div class="val" id="hpval"></div></div>
   </div>
   <h2 data-t="anim"></h2>
@@ -92,7 +92,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
   <div class="card">
     <div class="row" id="svcrow"><div><div data-t="svc_on"></div><div class="sub" data-t="svc_desc"></div></div><div class="sw na"></div></div>
     <div class="row" id="svclist"><div data-t="svc_list"></div><div class="val" id="svccount"></div></div>
-    <div class="row" id="gglrow"><div><div data-t="ggl_on"></div><div class="sub" data-t="ggl_desc"></div></div><div class="sw na"></div></div>
+    <div class="row" id="gglrow"><div data-t="ggl_on"></div><div class="sw na"></div></div>
   </div>
   <div class="hint" id="sysmsg"></div>
 </div>
@@ -152,7 +152,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 <script>
 var TEXT = { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
-    failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', ggl_on: 'Disable Google services', ggl_desc: 'Google Play, Play services and Google framework. Apps that need them will not work', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
+    failed: 'Could not save', screen: 'Screen', scrfix: 'Fix frozen screen', services: 'Services', svc_on: 'Disable Unnecessary Services', svc_desc: 'Can be switched back at any time', svc_list: 'What gets disabled', ggl_on: 'Disable Google services', svc_busy: 'Working, wait a few seconds…', keyreboot: 'Reboot to apply', nostate: '', reboot: 'Hold to apply', holding: 'Keep holding…',
     hp: 'Headphones plugged in', hp_none: 'Nothing', hp_open: 'Open Poweramp', hp_play: 'Open and play', dacfix: 'Fix idle drain', batnow: 'Now', lock: 'Pocket lock', lock_desc: 'Screen off: buttons and wheel do nothing', up: 'Up Button', down: 'Down Button', wheel: 'Volume Wheel Speed', vol_default: 'Default', vol_faster: 'Faster', vol_fastest: 'Fastest', wheel_stopped: 'Not working',
     a108: 'Next track', a103: 'Previous track', a100: 'Play / pause', a116: 'Screen on/off', a0: 'Nothing',
     cpupreset: 'CPU power profile',
@@ -222,7 +222,7 @@ var pow = { preset: 'default', live: '', freq: 0, err: false, applied: false };
 var APP_MOD = '0.5';
 var chg = { limit: 'off', state: '' };
 var vol = { mode: 'default', stopped: false, lock: false }, VOLS = ['default', 'faster', 'fastest'];
-var CHG = ['off', '60', '70', '80', '85', '90'];
+var CHG = ['off', '70', '80', '90'];
 var ANIMS = ['1', '0.5', '0'], ANIM_KEY = { '0': 'an0', '0.5': 'an05', '1': 'an1' }, anim = '1';
 var SIZES = [100, 125, 150], sizeI = 1;
 try { var sv = localStorage.getItem('size'); if (sv !== null && Number(sv) >= 0 && Number(sv) < SIZES.length) sizeI = Number(sv); } catch (e) {}
@@ -683,7 +683,7 @@ function startup() {
   lastLoad = Date.now();
   setTimeout(load, 60);
 }
-// the widget and the tile change the same settings: read them again on the way back to the app
+// settings can change while the app is away (animation speed, disabled apps): read them again on return
 var lastLoad = 0, waiting = false;
 function refresh() {
   if (waiting || busy || document.hidden || setup.state !== 'ok' || Date.now() - lastLoad < 1500) return;
@@ -700,7 +700,6 @@ function refresh() {
   }, 80);
 }
 document.addEventListener('visibilitychange', refresh);
-window.addEventListener('focus', refresh);
 function load() {
   preload();
   setup.state = modState();

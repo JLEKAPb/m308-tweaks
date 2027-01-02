@@ -3,6 +3,7 @@
 Module and app versions move together. Dates are 2026.
 
 ## 0.5 (December)
+- The home screen widget and the "CPU profile" quick settings tile are removed; charge limit offers Off, 70, 80 and 90 %; the Hi-Res switch is called "Hi-Res for Poweramp"; no description under "Disable Google services"
 - Tweaks app: the last states are shown at once on start and then updated
 - Tweaks app: switches move at once; a change that could not be saved returns back and "Could not save" is shown; states are read again on return to the app; the battery is polled only while its row is on the screen
 - Hi-Res output: only 16, 24 and 32 bit and the sample rates of the headphone output (44.1 to 192 kHz) are offered; Float, 8.24 bit and 32, 64 and 128 kHz are removed
@@ -10,7 +11,7 @@ Module and app versions move together. Dates are 2026.
 - Russian is removed: the app (no EN/RU switch) and the README are in English only
 - Tweaks app opens faster: the rows are drawn at once and their states are read with one root call instead of 15
 - Tweaks app: shorter rows without descriptions for the drain and screen fixes and the CPU profiles; the modem switch is gone, its job is part of "Fix idle drain"
-- Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones. It also works after a pause: with the screen off and no sound for 8 s the DAC is switched off, and on again at the next key press or screen on. The same switch turns the cellular modem off (Wi-Fi and Bluetooth stay); the widget's third button is now this switch ("Drain fix")
+- Battery: "Fix idle drain" switch (on by default) for the high drain after boot (about 45 mA while asleep): the headphone DAC stayed powered until something was played through the headphones. It also works after a pause: with the screen off and no sound for 8 s the DAC is switched off, and on again at the next key press or screen on. The same switch turns the cellular modem off (Wi-Fi and Bluetooth stay)
 - System: "Disable Google services": a separate switch for Google Play, Play services and the Google framework
 - "Disable Unnecessary Services" also disables 12 more stock apps (Google backup, sync and setup extras, HTML viewer, live wallpapers), 43 in all; Google Play stays. If the switch was on, turn it on again
 - System: "Fix frozen screen" (on by default): the picture no longer stays frozen after the screen is turned on; the redraw is short and not seen, so a tap right after screen on is rarely lost, and it also runs when the screen is turned off and on quickly
