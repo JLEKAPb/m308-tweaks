@@ -55,6 +55,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 
 
 #powmsg{text-align:center;justify-content:center;width:100%}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;padding:12px;border-radius:10px;background:#fff;color:#000;font-weight:700;text-align:center;display:none}
 </style>
 </head>
 <body>
@@ -147,6 +148,7 @@ h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;margin:
 </div>
 
 <div id="shade"><div id="menu"></div></div>
+<div id="toast"></div>
 <script>
 var TEXT = { system: 'System', buttons: 'Buttons', power: 'Power', theme: 'Dark theme', theme_on: 'Enable Dark Theme', statusbar: 'Status bar', pending: 'Reboot first to finish the update.',
     sound: 'Sound',
@@ -406,24 +408,47 @@ function loadPower() {
   pow.freq = Number(r[2]) || 0;
   pow.err = false;
 }
+// ksu.exec blocks the page: the new position is drawn first, the command runs after it, and save()
+// reads the real state back, so a switch that could not be saved returns to where it was
+var busy = false, toastTimer = null;
+function act(show, save) {
+  if (busy) return;
+  busy = true;
+  show(); render();
+  setTimeout(function () {
+    busy = false;
+    if (!save()) fail();
+    render();
+  }, 80);
+}
+function fail() {
+  el('toast').textContent = t('failed');
+  el('toast').style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el('toast').style.display = 'none'; }, 3000);
+}
 function saveKeys(next) {
-  if (run('keys', 'set ' + next.join(' ')) === 'ok') loadKeys(); else keymsg = 'failed';
-  render();
+  act(function () { keys = next.slice(); }, function () {
+    var ok = run('keys', 'set ' + next.join(' ')) === 'ok';
+    loadKeys(); return ok;
+  });
 }
 function savePower(mode) {
-  if (run('power', 'set ' + mode) === 'ok') {
-    pow.applied = true;
-    loadPower();
-  } else {
-    pow.err = 'failed';
-  }
-  render();
+  act(function () { pow.preset = mode; pow.err = false; }, function () {
+    var ok = run('power', 'set ' + mode) === 'ok';
+    if (ok) pow.applied = true;
+    loadPower(); return ok;
+  });
+}
+function loadAll() {
+  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadVolume(); loadHeadphones(); loadBattery(); loadServices(); loadScreen(); loadDac();
+  loadPower();
 }
 function showAll() {
   showPages();
   stopHold();
-  loadSystem(); loadAnim(); loadCharge(); loadKeys(); loadVolume(); loadHeadphones(); loadBattery(); loadServices(); loadScreen(); loadDac();
-  pow.applied = false; loadPower();
+  pow.applied = false;
+  loadAll();
   render();
   window.scrollTo(0, 0);
 }
@@ -432,9 +457,11 @@ each('[data-g]', function (row) {
   row.querySelector('.sw').onclick = function () {
     var g = row.getAttribute('data-g'), v = sys[g];
     if (v !== '0' && v !== '1') return;
-    var ok = run('tweaks', 'set ' + g + ' ' + (v === '1' ? '0' : '1')) === 'ok';
-    sysmsg = ok ? '' : 'failed';
-    loadSystem(); render();
+    var next = v === '1' ? '0' : '1';
+    act(function () { sys[g] = next; sysmsg = ''; }, function () {
+      var ok = run('tweaks', 'set ' + g + ' ' + next) === 'ok';
+      loadSystem(); return ok;
+    });
   };
 });
 each('[data-m]', function (row) {
@@ -469,16 +496,21 @@ el('volrow').onclick = function () {
     o.textContent = t('vol_' + v);
     o.onclick = function () {
       el('shade').style.display = 'none';
-      keymsg = run('volume', 'set ' + v) === 'ok' ? '' : 'failed';
-      loadVolume(); render();
+      act(function () { vol.mode = v; keymsg = ''; }, function () {
+        var ok = run('volume', 'set ' + v) === 'ok';
+        loadVolume(); return ok;
+      });
     };
     menu.appendChild(o);
   });
   el('shade').style.display = 'flex';
 };
 el('lockrow').querySelector('.sw').onclick = function () {
-  keymsg = run('volume', 'lock ' + (vol.lock ? '0' : '1')) === 'ok' ? '' : 'failed';
-  loadVolume(); render();
+  var next = !vol.lock;
+  act(function () { vol.lock = next; keymsg = ''; }, function () {
+    var ok = run('volume', 'lock ' + (next ? '1' : '0')) === 'ok';
+    loadVolume(); return ok;
+  });
 };
 el('hprow').onclick = function () {
   var menu = el('menu');
@@ -489,15 +521,25 @@ el('hprow').onclick = function () {
     o.textContent = t('hp_' + v);
     o.onclick = function () {
       el('shade').style.display = 'none';
-      keymsg = run('headphones', 'set ' + v) === 'ok' ? '' : 'failed';
-      loadHeadphones(); render();
+      act(function () { hp.mode = v; keymsg = ''; }, function () {
+        var ok = run('headphones', 'set ' + v) === 'ok';
+        loadHeadphones(); return ok;
+      });
     };
     menu.appendChild(o);
   });
   el('shade').style.display = 'flex';
 };
-// the battery row follows the gauge while the app is on the screen
-setInterval(function () { if (!document.hidden) { loadBattery(); el('batval').textContent = batLabel(); } }, 5000);
+// the battery row follows the gauge, only while the row itself is on the screen: each reading costs
+// a su and blocks the page
+var batSeen = true;
+if (window.IntersectionObserver) {
+  new IntersectionObserver(function (e) { batSeen = e[e.length - 1].isIntersecting; }).observe(el('batval').parentNode);
+}
+setInterval(function () {
+  if (document.hidden || !batSeen || busy || el('shade').style.display === 'flex') return;
+  loadBattery(); el('batval').textContent = batLabel();
+}, 5000);
 el('chgrow').onclick = function () {
   var menu = el('menu');
   menu.textContent = '';
@@ -507,8 +549,10 @@ el('chgrow').onclick = function () {
     o.textContent = chgLabel(v);
     o.onclick = function () {
       el('shade').style.display = 'none';
-      run('charge', 'set ' + v);
-      loadCharge(); render();
+      act(function () { chg.limit = v; chg.state = ''; }, function () {
+        var ok = run('charge', 'set ' + v) === 'ok';
+        loadCharge(); return ok;
+      });
     };
     menu.appendChild(o);
   });
@@ -523,42 +567,48 @@ el('animrow').onclick = function () {
     o.textContent = t(ANIM_KEY[v]);
     o.onclick = function () {
       el('shade').style.display = 'none';
-      sh('settings put global window_animation_scale ' + v + '; settings put global transition_animation_scale ' + v +
-         '; settings put global animator_duration_scale ' + v + '; echo ok');
-      loadAnim(); render();
+      act(function () { anim = v; }, function () {
+        var ok = sh('settings put global window_animation_scale ' + v + ' && settings put global transition_animation_scale ' + v +
+          ' && settings put global animator_duration_scale ' + v + ' && echo ok') === 'ok';
+        loadAnim(); return ok;
+      });
     };
     menu.appendChild(o);
   });
   el('shade').style.display = 'flex';
 };
+// the services script takes a while: the switch greys out and a message says so
 el('svcrow').querySelector('.sw').onclick = function () {
   if (svc !== '0' && svc !== '1') return;
   var next = svc === '1' ? '0' : '1';
-  svc = ''; sysmsg = 'svc_busy'; render();
-  // the script takes a while and ksu.exec blocks: let the message be drawn first
-  setTimeout(function () {
-    sysmsg = run('services', 'set ' + next) === 'ok' ? '' : 'failed';
-    loadServices(); render();
-  }, 80);
+  act(function () { svc = ''; sysmsg = 'svc_busy'; }, function () {
+    var ok = run('services', 'set ' + next) === 'ok';
+    sysmsg = ''; loadServices(); return ok;
+  });
 };
 el('gglrow').querySelector('.sw').onclick = function () {
   if (ggl !== '0' && ggl !== '1') return;
   var next = ggl === '1' ? '0' : '1';
-  ggl = ''; sysmsg = 'svc_busy'; render();
-  setTimeout(function () {
-    sysmsg = run('services', 'set ' + next + ' google') === 'ok' ? '' : 'failed';
-    loadServices(); render();
-  }, 80);
+  act(function () { ggl = ''; sysmsg = 'svc_busy'; }, function () {
+    var ok = run('services', 'set ' + next + ' google') === 'ok';
+    sysmsg = ''; loadServices(); return ok;
+  });
 };
 el('scrrow').querySelector('.sw').onclick = function () {
   if (scr.on !== '0' && scr.on !== '1') return;
-  sysmsg = run('screen', 'set ' + (scr.on === '1' ? '0' : '1')) === 'ok' ? '' : 'failed';
-  loadScreen(); render();
+  var next = scr.on === '1' ? '0' : '1';
+  act(function () { scr.on = next; sysmsg = ''; }, function () {
+    var ok = run('screen', 'set ' + next) === 'ok';
+    loadScreen(); return ok;
+  });
 };
 el('dacrow').querySelector('.sw').onclick = function () {
   if (dac.on !== '0' && dac.on !== '1') return;
-  if (run('dac', 'set ' + (dac.on === '1' ? '0' : '1')) !== 'ok') return;
-  loadDac(); render();
+  var next = dac.on === '1' ? '0' : '1';
+  act(function () { dac.on = next; }, function () {
+    var ok = run('dac', 'set ' + next) === 'ok';
+    loadDac(); return ok;
+  });
 };
 el('svclist').onclick = function () {
   var menu = el('menu');
@@ -607,6 +657,24 @@ function startup() {
   render();
   setTimeout(load, 60);
 }
+// the widget and the tile change the same settings: read them again on the way back to the app
+var lastLoad = 0, waiting = false;
+function refresh() {
+  if (waiting || busy || document.hidden || setup.state !== 'ok' || Date.now() - lastLoad < 1500) return;
+  waiting = true;
+  setTimeout(function () {
+    waiting = false;
+    if (busy || document.hidden) return;
+    preload();
+    setup.state = modState();
+    if (setup.state === 'ok') loadAll();
+    else each('.page', function (p) { p.className = p.id === 'setup' ? 'page on' : 'page'; });
+    render();
+    lastLoad = Date.now();
+  }, 80);
+}
+document.addEventListener('visibilitychange', refresh);
+window.addEventListener('focus', refresh);
 function load() {
   preload();
   setup.state = modState();
@@ -617,6 +685,7 @@ function load() {
     each('.page', function (p) { p.className = p.id === 'setup' ? 'page on' : 'page'; });
     render();
   }
+  lastLoad = Date.now();
 }
 el('inst').onclick = function () {
   if (setup.state === 'noroot') { load(); return; }
